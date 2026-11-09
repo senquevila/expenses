@@ -52,6 +52,7 @@ export default function Transactions({
   initialAccount,
 }: TransactionsProps) {
   const transactions = useTransactionStore((s) => s.transactions);
+  const total = useTransactionStore((s) => s.total);
   const loading = useTransactionStore((s) => s.loading);
   const fetchAll = useTransactionStore((s) => s.fetchAll);
   const page = useTransactionStore((s) => s.page);
@@ -243,6 +244,19 @@ export default function Transactions({
               </tr>
             ))}
           </tbody>
+          {total && (
+            <tfoot className="bg-zinc-50 border-t font-semibold">
+              <tr>
+                <td className="px-6 py-3" colSpan={3}>
+                  Total ({totalCount} transactions)
+                </td>
+                <td className="px-6 py-3 text-right">
+                  <Money value={total} />
+                </td>
+                <td />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       <Pagination

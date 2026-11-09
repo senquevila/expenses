@@ -1,7 +1,15 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, ChevronsUpDown, List, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  FileCog,
+  List,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import Link from "next/link";
 import type React from "react";
 import { useEffect, useState } from "react";
 import {
@@ -103,32 +111,41 @@ export default function Uploads() {
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold">Uploads</h1>
-        <Dialog.Root
-          open={open}
-          onOpenChange={(o) => {
-            setOpen(o);
-            if (!o) fetchPage(page);
-          }}
-        >
-          <Dialog.Trigger asChild>
-            <button
-              type="button"
-              className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors"
-            >
-              <Plus className="size-5" />
-              New Upload
-            </button>
-          </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-            <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-6xl max-h-[90vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
-              <Dialog.Title className="text-xl font-semibold mb-4">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/templates"
+            className="flex items-center gap-2 px-4 py-2 border rounded-lg bg-white hover:bg-zinc-50 transition-colors"
+          >
+            <FileCog className="size-5" />
+            Templates
+          </Link>
+          <Dialog.Root
+            open={open}
+            onOpenChange={(o) => {
+              setOpen(o);
+              if (!o) fetchPage(page);
+            }}
+          >
+            <Dialog.Trigger asChild>
+              <button
+                type="button"
+                className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors"
+              >
+                <Plus className="size-5" />
                 New Upload
-              </Dialog.Title>
-              <UploadForm onCancel={() => setOpen(false)} />
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
+              </button>
+            </Dialog.Trigger>
+            <Dialog.Portal>
+              <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
+              <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-6xl max-h-[90vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+                <Dialog.Title className="text-xl font-semibold mb-4">
+                  New Upload
+                </Dialog.Title>
+                <UploadForm onCancel={() => setOpen(false)} />
+              </Dialog.Content>
+            </Dialog.Portal>
+          </Dialog.Root>
+        </div>
       </div>
 
       <div className="flex items-center gap-3 mb-4">

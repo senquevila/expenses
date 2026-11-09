@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { create } from "zustand";
 import { parseApiError } from "@/_libs/api/error";
+import type { Money } from "@/_models/money.model";
 import type {
   CreateTransactionRequest,
   Transaction,
@@ -19,6 +20,7 @@ type FetchParams = {
 
 interface TransactionState {
   transactions: Transaction[];
+  total: Money | null;
   loading: boolean;
   error: string | null;
   page: number;
@@ -37,6 +39,7 @@ interface TransactionState {
 
 export const useTransactionStore = create<TransactionState>((set, get) => ({
   transactions: [],
+  total: null,
   loading: false,
   error: null,
   page: 1,
@@ -55,6 +58,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       const totalPages = Math.ceil(data.count / pageSize) || 1;
       set({
         transactions: data.results,
+        total: data.total ?? null,
         totalCount: data.count,
         pageSize,
         totalPages,

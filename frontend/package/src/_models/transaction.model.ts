@@ -25,6 +25,7 @@ export const TransactionsResponseSchema = z.object({
   next: z.string().nullable(),
   previous: z.string().nullable(),
   results: z.array(TransactionSchema),
+  total: MoneySchema.optional(),
 });
 
 export const CreateTransactionRequestSchema = z.object({

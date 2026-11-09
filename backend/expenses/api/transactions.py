@@ -1,5 +1,8 @@
 # django imports
+from decimal import Decimal
+
 from django.conf import settings
+from django.db.models import Sum
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -70,6 +73,12 @@ class TransactionViewSet(viewsets.ModelViewSet):
             queryset = queryset.filter(description__icontains=description)
 
         return queryset
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        total = self.filter_queryset(self.get_queryset()).aggregate(total=Sum("local_amount"))["total"]
+        response.data["total"] = {"value": total or Decimal(0), "currency": settings.DEFAULT_CURRENCY}
+        return response
 
     def destroy(self, request, *args, **kwargs):
         transaction = self.get_object()
