@@ -5,8 +5,8 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import F
-from django.db.models.functions import Abs
+from django.db.models import F, Value
+from django.db.models.functions import Greatest
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -256,7 +256,7 @@ class Transaction(Accountable):
                 date__lte=self.payment_date + timedelta(days=settings.CURRENCY_CONVERT_DAYS_RANGE),
                 date__gte=self.payment_date - timedelta(days=settings.CURRENCY_CONVERT_DAYS_RANGE),
             )
-            .annotate(date_difference=Abs(F("date") - self.payment_date))
+            .annotate(date_difference=Greatest(F("date") - self.payment_date, Value(self.payment_date) - F("date")))
             .order_by("date_difference")
             .values("exchange")[:1]
         )

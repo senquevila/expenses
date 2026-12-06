@@ -5,8 +5,8 @@ from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
 from django.conf import settings
-from django.db.models import F, Sum
-from django.db.models.functions import Abs
+from django.db.models import F, Sum, Value
+from django.db.models.functions import Greatest
 from rest_framework import status
 
 from expenses.models import AccountAssociation, Currency, CurrencyConvert, Transaction
@@ -17,7 +17,7 @@ DOLAR_CODE = "USD"
 def get_real_amount(expense: Transaction) -> float:
     data = (
         CurrencyConvert.objects.filter(currency=expense.currency)
-        .annotate(date_diff=Abs(F("date") - expense.payment_date))
+        .annotate(date_diff=Greatest(F("date") - expense.payment_date, Value(expense.payment_date) - F("date")))
         .order_by("date_diff")[:1]
     )
     return expense.account.sign * expense.amount * data.first().exchange

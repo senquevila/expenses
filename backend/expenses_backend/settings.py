@@ -15,6 +15,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+load_dotenv()
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -86,8 +88,12 @@ WSGI_APPLICATION = "expenses_backend.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ.get("DB_NAME", "expenses"),
+        "USER": os.environ.get("DB_USER", ""),
+        "PASSWORD": os.environ.get("DB_PASSWORD", ""),
+        "HOST": os.environ.get("DB_HOST", "localhost"),
+        "PORT": os.environ.get("DB_PORT", "5432"),
     }
 }
 
@@ -136,7 +142,6 @@ STATICFILES_LOCATION = "static"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Web Scraping
-load_dotenv()
 SCRAPING_URL = os.environ.get("SCRAPING_URL", "")
 SCRAPING_TAG_ID = os.environ.get("SCRAPING_TAG_ID", "")
 SCRAPING_TOKEN_SPLIT = os.environ.get("SCRAPING_TOKEN_SPLIT", "")
