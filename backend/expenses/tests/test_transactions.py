@@ -1,12 +1,14 @@
 from decimal import Decimal
 
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
 from expenses.models import Account, Currency, Period, Transaction
+from expenses.tests import AuthTestCase
 
 
-class TestTransactionListTotal(TestCase):
+class TestTransactionListTotal(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.period = Period.objects.create(month=1, year=2026, closed=False)
@@ -21,3 +23,15 @@ class TestTransactionListTotal(TestCase):
         self.assertEqual(Decimal(str(self.client.get(url).data["total"]["value"])), Decimal("1050.25"))
         filtered = self.client.get(url, {"account": self.food.pk}).data["total"]["value"]
         self.assertEqual(Decimal(str(filtered)), Decimal("150.25"))
+
+
+class TestAuth(TestCase):
+    def test_api_requires_login_and_token_works(self):
+        url = reverse("api-expenses-list")
+        self.assertEqual(self.client.get(url).status_code, 401)
+        User.objects.create_user("ana", password="secret123")
+        token = self.client.post(reverse("api-auth-login"), {"username": "ana", "password": "secret123"}).data["token"]
+        auth = {"HTTP_AUTHORIZATION": f"Token {token}"}
+        self.assertEqual(self.client.get(url, **auth).status_code, 200)
+        self.assertEqual(self.client.post(reverse("api-auth-logout"), **auth).status_code, 204)
+        self.assertEqual(self.client.get(url, **auth).status_code, 401)

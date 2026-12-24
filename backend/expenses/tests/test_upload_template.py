@@ -1,10 +1,10 @@
 from django.core.exceptions import ValidationError
-from django.test import TestCase
 
 from expenses.models import Upload, UploadTemplate
+from expenses.tests import AuthTestCase
 
 
-class UploadTemplateCleanTest(TestCase):
+class UploadTemplateCleanTest(AuthTestCase):
     def make(self, upload_type, columns):
         return UploadTemplate(name="Bank", upload_type=upload_type, columns=columns)
 

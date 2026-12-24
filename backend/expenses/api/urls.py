@@ -2,6 +2,7 @@
 from django.urls import include, path
 
 # DRF imports
+from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
 # Model Imports
@@ -22,6 +23,8 @@ router.register(r"program_transactions", api_views.ProgramTransactionViewSet, ba
 
 urlpatterns = [
     path("", include(router.urls)),
+    path("auth/login/", obtain_auth_token, name="api-auth-login"),
+    path("auth/logout/", api_views.logout_view, name="api-auth-logout"),
     # currencies
     path(
         "create_usd_exchange/",

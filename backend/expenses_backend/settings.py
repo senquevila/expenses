@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "expenses",
     "budgets",
     "rest_framework",
+    "rest_framework.authtoken",
     "corsheaders",
     "debug_toolbar",
 ]
@@ -181,4 +182,10 @@ DEFAULT_PAGINATION = 20
 REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": DEFAULT_PAGINATION,
+    # Token for the frontend (localStorage), session for admin/browsable API
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }

@@ -1,4 +1,5 @@
 from .accounts import *  # noqa
+from .auth import *  # noqa
 from .currencies import *  # noqa
 from .loans import *  # noqa
 from .periods import *  # noqa

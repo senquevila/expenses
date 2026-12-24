@@ -6,6 +6,7 @@ from django.urls import reverse
 
 from expenses.models import Account, Currency, Period, Transaction
 from expenses.services.periods import calculate_period_total
+from expenses.tests import AuthTestCase
 
 
 class TestCalculatePeriodTotal(TestCase):
@@ -45,13 +46,14 @@ class TestCalculatePeriodTotal(TestCase):
         self.assertEqual(self.period.total, Decimal("75.00"))
 
 
-class TestPeriodToggleEndpoint(TestCase):
+class TestPeriodToggleEndpoint(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
         cls.account = Account.objects.create(name="Food", sign=Account.HABER)
 
     def setUp(self):
+        super().setUp()
         self.period = Period.objects.create(month=2, year=2026, closed=False)
 
     def _toggle_url(self):
@@ -106,7 +108,7 @@ class TestPeriodToggleEndpoint(TestCase):
         self.assertEqual(self.period.total, Decimal("0"))
 
 
-class TestPeriodSummaryEndpoint(TestCase):
+class TestPeriodSummaryEndpoint(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
@@ -114,6 +116,7 @@ class TestPeriodSummaryEndpoint(TestCase):
         cls.transport = Account.objects.create(name="Transport", sign=Account.HABER)
 
     def setUp(self):
+        super().setUp()
         self.period = Period.objects.create(month=3, year=2026, closed=False)
 
     def _summary_url(self):

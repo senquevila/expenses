@@ -6,16 +6,36 @@ import {
   CreditCard,
   LayoutDashboard,
   Link2,
+  LogOut,
   RotateCcw,
   Settings as SettingsIcon,
   Upload,
   Wallet,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import apiClient from "@/_libs/api/client";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const isLogin = pathname?.startsWith("/login");
+  const [authed, setAuthed] = useState(false);
+
+  // ponytail: client-side guard only; the API itself enforces auth
+  useEffect(() => {
+    if (isLogin) return;
+    if (localStorage.getItem("token")) setAuthed(true);
+    else router.replace("/login/");
+  }, [isLogin, router]);
+
+  const logout = async () => {
+    await apiClient.post("auth/logout/").catch(() => {}); // revoke server-side; leave anyway
+    localStorage.removeItem("token");
+    setAuthed(false);
+    router.replace("/login/");
+  };
 
   const navItems = [
     { path: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -35,6 +55,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     }
     return pathname?.startsWith(path);
   };
+
+  if (isLogin) return <>{children}</>;
+  if (!authed) return null;
 
   return (
     <div className="flex h-screen w-full">
@@ -67,6 +90,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             })}
           </ul>
         </nav>
+        <button
+          type="button"
+          onClick={logout}
+          className="m-4 flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:bg-zinc-800/50 hover:text-white"
+        >
+          <LogOut className="size-5" />
+          <span>Logout</span>
+        </button>
       </aside>
 
       {/* Main Content */}

@@ -6,9 +6,10 @@ from django.urls import reverse
 
 from expenses.models import Account, Currency, Period, Transaction, Upload
 from expenses.services.dashboard import period_dashboard, upload_gaps
+from expenses.tests import AuthTestCase
 
 
-class TestPeriodDashboard(TestCase):
+class TestPeriodDashboard(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
