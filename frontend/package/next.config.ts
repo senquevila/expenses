@@ -6,6 +6,8 @@ const allowedDevOrigins = process.env.ALLOWED_DEV_ORIGINS
 
 const nextConfig: NextConfig = {
   allowedDevOrigins,
+  output: "export", // `next build` -> static files in out/, served by Django
+  trailingSlash: true, // /loans -> out/loans/index.html
 };
 
 export default nextConfig;

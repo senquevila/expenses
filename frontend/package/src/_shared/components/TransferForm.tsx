@@ -9,11 +9,11 @@ import { useAccountStore } from "@/_store/account.store";
 const TransferFormSchema = z
   .object({
     source_account_id: z
-      .number({ invalid_type_error: "Please select a source account" })
+      .number({ error: "Please select a source account" })
       .int()
       .positive("Please select a source account"),
     target_account_id: z
-      .number({ invalid_type_error: "Please select a target account" })
+      .number({ error: "Please select a target account" })
       .int()
       .positive("Please select a target account"),
   })

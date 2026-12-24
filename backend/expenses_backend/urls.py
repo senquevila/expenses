@@ -14,12 +14,32 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import admin
-from django.urls import include, path
+from django.http import Http404
+from django.urls import include, path, re_path
+from django.views.static import serve
+
+
+# ponytail: Django serves the frontend files directly; put nginx/whitenoise in front if traffic grows
+def frontend_view(request, path=""):
+    root = Path(settings.FRONTEND_DIR)
+    if (root / path).is_dir():
+        path = f"{path.rstrip('/')}/index.html".lstrip("/")
+    try:
+        return serve(request, path, document_root=root)
+    except Http404:
+        response = serve(request, "404.html", document_root=root)
+        response.status_code = 404
+        return response
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("budgets/", include("budgets.urls")),
     path("api/expenses/", include("expenses.api.urls")),
     path("__debug__/", include("debug_toolbar.urls")),
+    re_path(r"^(?P<path>.*)$", frontend_view),  # keep last
 ]

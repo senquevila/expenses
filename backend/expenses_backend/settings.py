@@ -134,6 +134,8 @@ USE_TZ = True
 
 STATIC_ROOT = os.path.join(BASE_DIR, "static_site")  # noqa
 STATIC_URL = "/static/"
+# Static export of the Next.js frontend (`next build`), served by frontend_view
+FRONTEND_DIR = BASE_DIR.parent / "frontend" / "package" / "out"
 STATICFILES_LOCATION = "static"
 
 # Default primary key field type
@@ -154,6 +156,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://localhost:4200",
 ]
+if _fp := os.environ.get("FRONTEND_PORT"):  # set by dev.sh
+    CORS_ALLOWED_ORIGINS += [f"http://localhost:{_fp}", f"http://127.0.0.1:{_fp}"]
 
 # Default Values
 DATE_FORMAT = "Y-m-d"

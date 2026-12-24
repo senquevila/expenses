@@ -1,40 +1,31 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import Transactions from "@/_shared/components/Transactions";
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    year?: string;
-    month?: string;
-    period?: string;
-    account?: string;
-  }>;
-}) {
-  const { year, month, period, account } = await searchParams;
-  const parsedYear = year ? Number(year) : NaN;
-  const validYear =
-    Number.isInteger(parsedYear) && parsedYear > 0 ? parsedYear : undefined;
-  const parsedMonth = month ? Number(month) : NaN;
-  const validMonth =
-    Number.isInteger(parsedMonth) && parsedMonth >= 1 && parsedMonth <= 12
-      ? parsedMonth
-      : undefined;
-  const parsedPeriod = period ? Number(period) : NaN;
-  const validPeriod =
-    Number.isInteger(parsedPeriod) && parsedPeriod > 0
-      ? parsedPeriod
-      : undefined;
-  const parsedAccount = account ? Number(account) : NaN;
-  const validAccount =
-    Number.isInteger(parsedAccount) && parsedAccount > 0
-      ? parsedAccount
-      : undefined;
+function toInt(raw: string | null, min = 1, max = Infinity) {
+  const n = raw ? Number(raw) : NaN;
+  return Number.isInteger(n) && n >= min && n <= max ? n : undefined;
+}
+
+// Read from the URL on the client so the page works in the static export.
+function TransactionsFromQuery() {
+  const params = useSearchParams();
   return (
     <Transactions
-      initialYear={validYear}
-      initialMonth={validMonth}
-      initialPeriod={validPeriod}
-      initialAccount={validAccount}
+      initialYear={toInt(params.get("year"))}
+      initialMonth={toInt(params.get("month"), 1, 12)}
+      initialPeriod={toInt(params.get("period"))}
+      initialAccount={toInt(params.get("account"))}
     />
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <TransactionsFromQuery />
+    </Suspense>
   );
 }

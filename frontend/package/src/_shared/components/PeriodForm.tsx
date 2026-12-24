@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import type { Currency } from "@/_models/currency.model";
 import {
   type CreatePeriodRequest,
@@ -29,7 +30,11 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
     setValue,
     getValues,
     formState: { errors },
-  } = useForm<CreatePeriodRequest>({
+  } = useForm<
+    z.input<typeof CreatePeriodRequestSchema>,
+    unknown,
+    CreatePeriodRequest
+  >({
     resolver: zodResolver(CreatePeriodRequestSchema),
     defaultValues: {
       month: now.getMonth() + 1,
