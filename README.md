@@ -13,9 +13,15 @@ frontend/  # Next.js 16 + React 19 web app
 
 Built with [Django](https://www.djangoproject.com/) and [Django REST Framework](https://www.django-rest-framework.org/).
 
+Dependencies are managed with [uv](https://docs.astral.sh/uv/) (`pyproject.toml` + `uv.lock`).
+
 ```bash
 cd backend
-python manage.py runserver
+uv sync                                  # create .venv and install deps (incl. dev tools)
+uv run python manage.py migrate
+uv run python manage.py runserver
+uv run pytest                            # tests
+uv add <package>                         # add a dependency (uv add --dev for dev-only)
 ```
 
 ## Frontend
@@ -37,14 +43,13 @@ A personal finance management app built with Next.js 16 and React 19.
 | Category | Libraries |
 |---|---|
 | Framework | Next.js 16, React 19, TypeScript |
-| UI | Radix UI, MUI 7, Tailwind CSS 4, Lucide |
+| UI | Radix UI, Tailwind CSS 4, Lucide |
 | Forms | React Hook Form, Zod |
 | State | Zustand |
 | Charts | Recharts |
-| i18n | i18next, react-i18next |
-| Auth/Backend | Firebase |
+| i18n | Own dictionary (`src/_libs/i18n.ts`) |
+| Auth | Django REST Framework token |
 | HTTP | Axios |
-| Animations | Motion, Lottie React |
 
 ### Getting Started
 

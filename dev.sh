@@ -10,12 +10,12 @@ trap 'kill 0' EXIT
 if [[ "${1:-}" == "--build" ]]; then
   # unset so the build calls the API on the same origin (/api/expenses/)
   (cd frontend/package && NEXT_PUBLIC_API_URL= npx next build)
-  exec backend/.venv/bin/python backend/manage.py runserver 8080
+  exec uv run --directory backend python manage.py runserver 8080
 fi
 
 export FRONTEND_PORT="${1:-${FRONTEND_PORT:-3000}}"
 
-backend/.venv/bin/python backend/manage.py runserver 8080 &  # matches NEXT_PUBLIC_API_URL in frontend/package/.env.local
+uv run --directory backend python manage.py runserver 8080 &  # matches NEXT_PUBLIC_API_URL in frontend/package/.env.local
 (cd frontend/package && npx next dev -p "$FRONTEND_PORT") &
 
 wait

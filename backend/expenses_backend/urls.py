@@ -38,7 +38,6 @@ def frontend_view(request, path=""):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("budgets/", include("budgets.urls")),
     path("api/expenses/", include("expenses.api.urls")),
     path("__debug__/", include("debug_toolbar.urls")),
     re_path(r"^(?P<path>.*)$", frontend_view),  # keep last
