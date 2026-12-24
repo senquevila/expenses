@@ -176,7 +176,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="period"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Period
           </label>
@@ -184,7 +184,7 @@ export default function TransactionForm({
             id="period"
             {...register("period", { valueAsNumber: true })}
             value={watch("period") || ""}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
             disabled={periods.length === 0 || !!transaction}
           >
             <option value="">Select period</option>
@@ -201,7 +201,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="account"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Account
           </label>
@@ -209,7 +209,7 @@ export default function TransactionForm({
             id="account"
             {...register("account", { valueAsNumber: true })}
             value={watch("account") || ""}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
             disabled={accounts.length === 0}
           >
             <option value="">Select account</option>
@@ -228,7 +228,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="payment_date"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Date
           </label>
@@ -237,7 +237,7 @@ export default function TransactionForm({
             type="date"
             {...register("payment_date")}
             disabled={!!transaction}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 disabled:bg-zinc-100 disabled:cursor-not-allowed"
           />
           {errors.payment_date && (
             <p className="text-red-500 text-sm mt-1">
@@ -248,7 +248,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="description"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Description
           </label>
@@ -256,7 +256,7 @@ export default function TransactionForm({
             id="description"
             type="text"
             {...register("description")}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
           />
           {errors.description && (
             <p className="text-red-500 text-sm mt-1">
@@ -267,7 +267,7 @@ export default function TransactionForm({
         <div>
           <label
             htmlFor="amount"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Amount
           </label>
@@ -279,12 +279,12 @@ export default function TransactionForm({
               {...register("amount", { valueAsNumber: true })}
               placeholder="Value"
               disabled={!!transaction}
-              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 disabled:bg-zinc-100 disabled:cursor-not-allowed"
             />
             <select
               {...register("currency", { valueAsNumber: true })}
               value={watch("currency") ?? ""}
-              className="mt-1 block w-48 border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+              className="mt-1 block w-48 border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
               disabled={
                 loadingCurrencies || currencies.length === 0 || !!transaction
               }

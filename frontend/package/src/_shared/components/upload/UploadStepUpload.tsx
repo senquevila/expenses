@@ -59,7 +59,7 @@ export default function UploadStepUpload({
             type="file"
             accept=".csv"
             onChange={(e) => onFileChange(e.target.files?.[0] ?? null)}
-            className="block w-full text-sm text-gray-700 file:mr-4 file:py-1 file:px-3 file:rounded file:border file:border-zinc-300 file:text-sm file:bg-white file:text-zinc-700 hover:file:bg-zinc-50"
+            className="block w-full text-sm text-zinc-700 file:mr-4 file:py-1 file:px-3 file:rounded file:border file:border-zinc-300 file:text-sm file:bg-white file:text-zinc-700 hover:file:bg-zinc-50"
           />
           {fileError && (
             <p className="text-red-500 text-sm mt-1">{fileError}</p>

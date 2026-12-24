@@ -67,7 +67,7 @@ export default function Associations() {
                 e.target.value === "" ? "" : Number(e.target.value),
               )
             }
-            className="border border-gray-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+            className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
           >
             <option value="">All accounts</option>
             {accounts.map((a) => (
@@ -83,13 +83,13 @@ export default function Associations() {
               placeholder="Search token..."
               value={tokenSearch}
               onChange={(e) => setTokenSearch(e.target.value)}
-              className="pl-9 pr-3 py-2 border border-gray-300 rounded-md shadow-sm bg-white text-sm w-44"
+              className="pl-9 pr-3 py-2 border border-zinc-300 rounded-md shadow-sm bg-white text-sm w-44"
             />
           </div>
           <button
             type="button"
             onClick={() => setShowDuplicates((v) => !v)}
-            className={`px-3 py-2 rounded-md text-sm border transition-colors ${showDuplicates ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-gray-300 hover:bg-zinc-50"}`}
+            className={`px-3 py-2 rounded-md text-sm border transition-colors ${showDuplicates ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-300 hover:bg-zinc-50"}`}
           >
             Duplicates
           </button>

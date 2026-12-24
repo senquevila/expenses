@@ -15,7 +15,7 @@ fi
 
 export FRONTEND_PORT="${1:-${FRONTEND_PORT:-3000}}"
 
-uv run --directory backend python manage.py runserver 8080 &  # matches NEXT_PUBLIC_API_URL in frontend/package/.env.local
+uv run --directory backend python manage.py runserver 8080 &  # `next dev` calls the API here (see frontend/package/src/_libs/api/client.ts)
 (cd frontend/package && npx next dev -p "$FRONTEND_PORT") &
 
 wait

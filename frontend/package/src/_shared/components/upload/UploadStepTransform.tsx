@@ -148,7 +148,7 @@ export default function UploadStepTransform({
         min={0}
         value={rowEnd}
         onChange={(e) => onRowEndChange(Number(e.target.value))}
-        className="block w-full border border-gray-300 rounded-md p-2 text-sm"
+        className="block w-full border border-zinc-300 rounded-md p-2 text-sm"
       />
       <p className="text-xs text-zinc-400 mt-1">
         Row number where the data ends
@@ -197,7 +197,7 @@ export default function UploadStepTransform({
                     min={0}
                     value={rowStart}
                     onChange={(e) => onRowStartChange(Number(e.target.value))}
-                    className="block w-full border border-gray-300 rounded-md p-2 text-sm"
+                    className="block w-full border border-zinc-300 rounded-md p-2 text-sm"
                   />
                   <p className="text-xs text-zinc-400 mt-1">
                     Row number where the data starts

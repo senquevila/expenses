@@ -57,10 +57,6 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
         }
 
         setCurrencies(data);
-        const fallbackCurrencyAlpha3 = data[0]?.alpha3;
-        if (fallbackCurrencyAlpha3 && !getValues("total.currency")) {
-          setValue("total.currency", fallbackCurrencyAlpha3);
-        }
       } catch (error) {
         console.error("Failed to fetch currencies:", error);
       } finally {
@@ -75,7 +71,14 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
     return () => {
       isMounted = false;
     };
-  }, [getValues, setValue]);
+  }, []);
+
+  // after the options are rendered, otherwise the <select> ignores the value
+  useEffect(() => {
+    if (currencies[0] && !getValues("total.currency")) {
+      setValue("total.currency", currencies[0].alpha3);
+    }
+  }, [currencies, getValues, setValue]);
 
   const onSubmit = async (data: CreatePeriodRequest) => {
     try {
@@ -91,7 +94,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
       <div>
         <label
           htmlFor="year"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Year
         </label>
@@ -99,7 +102,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
           id="year"
           type="number"
           {...register("year", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.year && (
           <p className="text-red-500 text-sm mt-1">{errors.year.message}</p>
@@ -108,7 +111,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
       <div>
         <label
           htmlFor="month"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Month
         </label>
@@ -116,7 +119,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
           id="month"
           type="number"
           {...register("month", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.month && (
           <p className="text-red-500 text-sm mt-1">{errors.month.message}</p>
@@ -125,7 +128,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
       <div>
         <label
           htmlFor="total-value"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Total
         </label>
@@ -136,11 +139,11 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
             step="0.01"
             {...register("total.value", { valueAsNumber: true })}
             placeholder="Value"
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
           />
           <select
             {...register("total.currency")}
-            className="mt-1 block w-48 border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+            className="mt-1 block w-48 border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
             disabled={loadingCurrencies || currencies.length === 0}
           >
             <option value="">Currency</option>

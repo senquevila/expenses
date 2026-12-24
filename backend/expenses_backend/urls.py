@@ -40,5 +40,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/expenses/", include("expenses.api.urls")),
     path("__debug__/", include("debug_toolbar.urls")),
-    re_path(r"^(?P<path>.*)$", frontend_view),  # keep last
+    # keep last. Backend prefixes are excluded so e.g. /admin falls through to
+    # APPEND_SLASH (-> /admin/) instead of the frontend's 404 page (-> /login/)
+    re_path(r"^(?!(?:admin|api|__debug__|static|media)(?:/|$))(?P<path>.*)$", frontend_view),
 ]

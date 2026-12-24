@@ -201,8 +201,8 @@ function TemplateForm({ template, onDone, onCancel }: TemplateFormProps) {
     }
   }
 
-  const input = "mt-1 block w-full border border-gray-300 rounded-md p-2";
-  const label = "block text-sm font-medium text-gray-700";
+  const input = "mt-1 block w-full border border-zinc-300 rounded-md p-2";
+  const label = "block text-sm font-medium text-zinc-700";
 
   return (
     <form
@@ -262,7 +262,7 @@ function TemplateForm({ template, onDone, onCancel }: TemplateFormProps) {
             className={input}
           />
         </div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 pt-6">
+        <label className="flex items-center gap-2 text-sm text-zinc-700 pt-6">
           <input
             type="checkbox"
             checked={data.active}

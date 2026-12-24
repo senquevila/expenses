@@ -26,7 +26,10 @@ function flattenErrorDetails(value: unknown, path = ""): string[] {
 export function parseApiError(error: unknown): string | null {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data;
-    if (typeof data === "string") return data;
+    // an HTML error page (wrong server, 404/500) is not a message to show
+    if (typeof data === "string") {
+      return data.trimStart().startsWith("<") ? error.message : data;
+    }
     if (data && typeof data === "object") {
       const parts = flattenErrorDetails(data);
       if (parts.length) return parts.join(" · ");

@@ -12,7 +12,7 @@ class TestTransactionListTotal(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.period = Period.objects.create(month=1, year=2026, closed=False)
-        currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        currency = Currency.objects.get(alpha3="HNL")
         cls.food = Account.objects.create(name="Food", sign=Account.HABER)
         cls.rent = Account.objects.create(name="Rent", sign=Account.HABER)
         for account, amount in [(cls.food, "100.00"), (cls.food, "50.25"), (cls.rent, "900.00")]:
@@ -35,3 +35,11 @@ class TestAuth(TestCase):
         self.assertEqual(self.client.get(url, **auth).status_code, 200)
         self.assertEqual(self.client.post(reverse("api-auth-logout"), **auth).status_code, 204)
         self.assertEqual(self.client.get(url, **auth).status_code, 401)
+
+
+class TestBackendRoutesNotSwallowedByFrontend(TestCase):
+    def test_admin_without_slash_redirects_to_admin(self):
+        response = self.client.get("/admin")
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "/admin/")
+        self.assertEqual(self.client.get("/api/expenses").status_code, 301)

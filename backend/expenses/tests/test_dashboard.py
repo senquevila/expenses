@@ -12,7 +12,7 @@ from expenses.tests import AuthTestCase
 class TestPeriodDashboard(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        cls.currency = Currency.objects.get(alpha3="HNL")
         cls.rent = Account.objects.create(name="Rent", sign=Account.DEBE, account_type=Account.FIXED)
         cls.food = Account.objects.create(name="Food", sign=Account.DEBE)
         cls.salary = Account.objects.create(name="Salary", sign=Account.HABER)

@@ -54,7 +54,7 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
       <div>
         <label
           htmlFor="name"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Name
         </label>
@@ -62,7 +62,7 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           id="name"
           type="text"
           {...register("name")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.name && (
           <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
@@ -71,14 +71,14 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
       <div>
         <label
           htmlFor="account_type"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Account Type
         </label>
         <select
           id="account_type"
           {...register("account_type")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           {ACCOUNT_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -95,14 +95,14 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
       <div>
         <label
           htmlFor="sign"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Sign
         </label>
         <select
           id="sign"
           {...register("sign", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           <option value={1}>Positive (+)</option>
           <option value={-1}>Negative (−)</option>
@@ -114,7 +114,7 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
       <div>
         <label
           htmlFor="parent"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Parent Account
         </label>
@@ -123,7 +123,7 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           {...register("parent", {
             setValueAs: (v) => (v === "" ? null : Number(v)),
           })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           <option value="">None</option>
           {parentOptions.map((a) => (

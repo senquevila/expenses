@@ -48,14 +48,14 @@ export default function AssociationForm({
       <div>
         <label
           htmlFor="account"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Account
         </label>
         <select
           id="account"
           {...register("account", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
           disabled={accounts.length === 0}
         >
           <option value="">Select account</option>
@@ -72,7 +72,7 @@ export default function AssociationForm({
       <div>
         <label
           htmlFor="token"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Token
         </label>
@@ -80,7 +80,7 @@ export default function AssociationForm({
           id="token"
           type="text"
           {...register("token")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.token && (
           <p className="text-red-500 text-sm mt-1">{errors.token.message}</p>

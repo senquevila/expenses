@@ -90,7 +90,7 @@ export default function ColumnMapEditor({
             min={1}
             value={columnMap.date}
             onChange={(e) => setNum("date", Number(e.target.value))}
-            className="block w-full border border-gray-300 rounded-md p-2 text-sm"
+            className="block w-full border border-zinc-300 rounded-md p-2 text-sm"
           />
         </div>
         <div>
@@ -107,7 +107,7 @@ export default function ColumnMapEditor({
             min={1}
             value={columnMap.description}
             onChange={(e) => setNum("description", Number(e.target.value))}
-            className="block w-full border border-gray-300 rounded-md p-2 text-sm"
+            className="block w-full border border-zinc-300 rounded-md p-2 text-sm"
           />
         </div>
         <div className="col-span-2">
@@ -124,7 +124,7 @@ export default function ColumnMapEditor({
             min={0}
             value={columnMap.currencyCol ?? 0}
             onChange={(e) => setNum("currencyCol", Number(e.target.value))}
-            className="block w-full border border-gray-300 rounded-md p-2 text-sm"
+            className="block w-full border border-zinc-300 rounded-md p-2 text-sm"
           />
           <p className="text-xs text-zinc-400 mt-1">
             0 = not in the file (use the amount&apos;s currency)
@@ -146,7 +146,7 @@ export default function ColumnMapEditor({
               min={1}
               value={a.col}
               onChange={(e) => setAmount(i, { col: Number(e.target.value) })}
-              className="w-12 border border-gray-300 rounded-md p-1 text-xs"
+              className="w-12 border border-zinc-300 rounded-md p-1 text-xs"
             />
             <select
               aria-label={`Amount ${i + 1} kind`}
@@ -154,7 +154,7 @@ export default function ColumnMapEditor({
               onChange={(e) =>
                 setAmount(i, { kind: e.target.value as AmountKind })
               }
-              className="border border-gray-300 rounded-md p-1 text-xs bg-white"
+              className="border border-zinc-300 rounded-md p-1 text-xs bg-white"
             >
               <option value="debit">Debit</option>
               <option value="credit">Credit</option>
@@ -163,7 +163,7 @@ export default function ColumnMapEditor({
               aria-label={`Amount ${i + 1} currency`}
               value={a.currency ?? ""}
               onChange={(e) => setAmount(i, { currency: e.target.value })}
-              className="border border-gray-300 rounded-md p-1 text-xs bg-white"
+              className="border border-zinc-300 rounded-md p-1 text-xs bg-white"
             >
               <option value="">Auto</option>
               <option value="HNL">HNL</option>

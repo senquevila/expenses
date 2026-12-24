@@ -1,8 +1,12 @@
 import axios from "axios";
 
 const apiClient = axios.create({
-  // .env.local in dev; unset in the build -> same origin as Django
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "/api/expenses/",
+  // build: same origin as Django; `next dev`: Django on :8080 (dev.sh). Override with NEXT_PUBLIC_API_URL.
+  baseURL:
+    process.env.NEXT_PUBLIC_API_URL ||
+    (process.env.NODE_ENV === "development"
+      ? "http://localhost:8080/api/expenses/"
+      : "/api/expenses/"),
   headers: {
     "Content-Type": "application/json",
   },

@@ -97,7 +97,7 @@ export default function SubscriptionForm({
       <div>
         <label
           htmlFor="name"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Name
         </label>
@@ -105,7 +105,7 @@ export default function SubscriptionForm({
           id="name"
           type="text"
           {...register("name")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.name && (
           <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
@@ -114,14 +114,14 @@ export default function SubscriptionForm({
       <div>
         <label
           htmlFor="subscription_type"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Type
         </label>
         <select
           id="subscription_type"
           {...register("subscription_type")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           {SUBSCRIPTION_TYPES.map((type) => (
             <option key={type} value={type}>
@@ -138,14 +138,14 @@ export default function SubscriptionForm({
       <div>
         <label
           htmlFor="currency"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Currency
         </label>
         <select
           id="currency"
           {...register("currency", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
           disabled={loadingCurrencies}
         >
           <option value="">Select currency</option>
@@ -162,7 +162,7 @@ export default function SubscriptionForm({
       <div>
         <label
           htmlFor="monthly_payment"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Monthly Payment
         </label>
@@ -172,7 +172,7 @@ export default function SubscriptionForm({
           step="0.01"
           {...register("monthly_payment", { valueAsNumber: true })}
           placeholder="0.00"
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.monthly_payment && (
           <p className="text-red-500 text-sm mt-1">
@@ -189,7 +189,7 @@ export default function SubscriptionForm({
         />
         <label
           htmlFor="is_active"
-          className="text-sm font-medium text-gray-700"
+          className="text-sm font-medium text-zinc-700"
         >
           Active
         </label>

@@ -42,10 +42,10 @@ def sa_row(
 class BaseServiceTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.hnl = Currency.objects.create(alpha3="HNL", name="Lempira")
-        cls.usd = Currency.objects.create(alpha3="USD", name="Dollar")
-        cls.expense_account = Account.objects.create(name="__Gasto__", sign=Account.DEBE)
-        cls.income_account = Account.objects.create(name="__Ingreso__", sign=Account.HABER)
+        cls.hnl = Currency.objects.get(alpha3="HNL")
+        cls.usd = Currency.objects.get(alpha3="USD")
+        cls.expense_account = Account.objects.get(name="__Gasto__")
+        cls.income_account = Account.objects.get(name="__Ingreso__")
         cls.open_period = Period.objects.create(month=1, year=2024, closed=False)
         cls.closed_period = Period.objects.create(month=2, year=2024, closed=True)
 
@@ -57,25 +57,21 @@ class BaseServiceTestCase(TestCase):
 
 class TestGetDefaults(TestCase):
     def test_raises_when_currency_missing(self):
+        Currency.objects.filter(alpha3="HNL").delete()
         with self.assertRaisesMessage(ValueError, "Default currency not configured"):
             _get_defaults()
 
     def test_raises_when_expense_account_missing(self):
-        Currency.objects.create(alpha3="HNL", name="Lempira")
-        Account.objects.create(name="__Ingreso__", sign=Account.HABER)
+        Account.objects.filter(name="__Gasto__").delete()
         with self.assertRaisesMessage(ValueError, "Default expense account not configured"):
             _get_defaults()
 
     def test_raises_when_income_account_missing(self):
-        Currency.objects.create(alpha3="HNL", name="Lempira")
-        Account.objects.create(name="__Gasto__", sign=Account.DEBE)
+        Account.objects.filter(name="__Ingreso__").delete()
         with self.assertRaisesMessage(ValueError, "Default income account not configured"):
             _get_defaults()
 
     def test_returns_all_defaults(self):
-        Currency.objects.create(alpha3="HNL", name="Lempira")
-        Account.objects.create(name="__Gasto__", sign=Account.DEBE)
-        Account.objects.create(name="__Ingreso__", sign=Account.HABER)
 
         result = _get_defaults()
 

@@ -129,7 +129,7 @@ export default function Transactions({
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-3 py-2 border border-gray-300 rounded-md shadow-sm bg-white text-sm w-52"
+              className="pl-9 pr-3 py-2 border border-zinc-300 rounded-md shadow-sm bg-white text-sm w-52"
             />
           </div>
           {!activePeriod && (
@@ -141,7 +141,7 @@ export default function Transactions({
                     e.target.value === "" ? "" : Number(e.target.value),
                   )
                 }
-                className="border border-gray-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+                className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
               >
                 <option value="">All years</option>
                 {ALL_YEARS.map((y) => (
@@ -157,7 +157,7 @@ export default function Transactions({
                     e.target.value === "" ? "" : Number(e.target.value),
                   )
                 }
-                className="border border-gray-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+                className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
               >
                 <option value="">All months</option>
                 {ALL_MONTHS.map((m) => (

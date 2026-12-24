@@ -48,14 +48,14 @@ export default function TransferForm({
       <div>
         <label
           htmlFor="source_account_id"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Source Account
         </label>
         <select
           id="source_account_id"
           {...register("source_account_id", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           <option value="">Select source account</option>
           {accounts.map((account) => (
@@ -73,14 +73,14 @@ export default function TransferForm({
       <div>
         <label
           htmlFor="target_account_id"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Target Account
         </label>
         <select
           id="target_account_id"
           {...register("target_account_id", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
         >
           <option value="">Select target account</option>
           {accounts.map((account) => (

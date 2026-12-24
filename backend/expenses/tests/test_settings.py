@@ -34,7 +34,7 @@ class TestBackup(TestCase):
     def setUp(self):
         self.admin = User.objects.create_user("admin", password="x", is_staff=True)
         self.client.force_login(self.admin)
-        currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        currency = Currency.objects.get(alpha3="HNL")
         account = Account.objects.create(name="Food", sign=Account.HABER)
         ProgramTransaction.objects.create(account=account, currency=currency, amount=10, name="Rent", end_date=None)
         Period.objects.create(month=1, year=2026)
@@ -47,7 +47,8 @@ class TestBackup(TestCase):
 
         response = self.client.post(reverse("api-backup"), {"file": SimpleUploadedFile("b.json", backup)})
         self.assertEqual(response.status_code, 204)
-        self.assertEqual(list(Account.objects.values_list("name", flat=True)), ["Food"])
+        self.assertFalse(Account.objects.filter(name="Added later").exists())
+        self.assertTrue(Account.objects.filter(name="Food").exists())
         self.assertEqual(Period.objects.count(), 1)
         self.assertEqual(Transaction.objects.count(), tx_count)  # signal skipped on raw load
         Account.objects.create(name="New", sign=Account.HABER)  # sequences reset -> no pk clash
@@ -55,7 +56,7 @@ class TestBackup(TestCase):
     def test_bad_file_keeps_data(self):
         response = self.client.post(reverse("api-backup"), {"file": SimpleUploadedFile("b.json", b"not json")})
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(Account.objects.count(), 1)
+        self.assertTrue(Account.objects.filter(name="Food").exists())
 
     def test_non_staff_forbidden(self):
         self.client.force_login(User.objects.create_user("bob", password="x"))

@@ -97,7 +97,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
       <div>
         <label
           htmlFor="description"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Description
         </label>
@@ -105,7 +105,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
           id="description"
           type="text"
           {...register("description")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.description && (
           <p className="text-red-500 text-sm mt-1">
@@ -116,7 +116,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
       <div>
         <label
           htmlFor="bank"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Bank
         </label>
@@ -124,7 +124,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
           id="bank"
           type="text"
           {...register("bank")}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.bank && (
           <p className="text-red-500 text-sm mt-1">{errors.bank.message}</p>
@@ -133,14 +133,14 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
       <div>
         <label
           htmlFor="currency"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Currency
         </label>
         <select
           id="currency"
           {...register("currency", { valueAsNumber: true })}
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-white"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
           disabled={loadingCurrencies}
         >
           <option value="">Select currency</option>
@@ -157,7 +157,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
       <div>
         <label
           htmlFor="amount"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Amount
         </label>
@@ -167,7 +167,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
           step="0.01"
           {...register("amount", { valueAsNumber: true })}
           placeholder="0.00"
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.amount && (
           <p className="text-red-500 text-sm mt-1">{errors.amount.message}</p>
@@ -176,7 +176,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
       <div>
         <label
           htmlFor="monthly_payment"
-          className="block text-sm font-medium text-gray-700"
+          className="block text-sm font-medium text-zinc-700"
         >
           Monthly Payment
         </label>
@@ -186,7 +186,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
           step="0.01"
           {...register("monthly_payment", { valueAsNumber: true })}
           placeholder="0.00"
-          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
         />
         {errors.monthly_payment && (
           <p className="text-red-500 text-sm mt-1">
@@ -198,7 +198,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
         <div className="flex-1">
           <label
             htmlFor="start_date"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Start Date
           </label>
@@ -206,7 +206,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
             id="start_date"
             type="date"
             {...register("start_date")}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
           />
           {errors.start_date && (
             <p className="text-red-500 text-sm mt-1">
@@ -217,7 +217,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
         <div className="flex-1">
           <label
             htmlFor="months"
-            className="block text-sm font-medium text-gray-700"
+            className="block text-sm font-medium text-zinc-700"
           >
             Term (months)
           </label>
@@ -226,7 +226,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
             type="number"
             {...register("months", { valueAsNumber: true })}
             min={1}
-            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
+            className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
           />
           {errors.months && (
             <p className="text-red-500 text-sm mt-1">{errors.months.message}</p>
@@ -242,7 +242,7 @@ export default function LoanForm({ onCancel, loan }: LoanFormProps) {
         />
         <label
           htmlFor="is_active"
-          className="text-sm font-medium text-gray-700"
+          className="text-sm font-medium text-zinc-700"
         >
           Active
         </label>

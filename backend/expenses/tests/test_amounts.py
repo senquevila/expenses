@@ -7,8 +7,7 @@ from expenses.utils.uploads import get_amount
 class TestGetAmount(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.hnl = Currency.objects.create(alpha3="HNL", name="Lempira")
-        Currency.objects.create(alpha3="USD", name="Dollars")
+        cls.hnl = Currency.objects.get(alpha3="HNL")
 
     def test_plain_number_uses_default_currency(self):
         amount, currency = get_amount(["100"], 0, self.hnl)

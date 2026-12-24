@@ -187,7 +187,6 @@
  */
 .dark {
   --color-white: oklch(21% 0.006 285.885);
-  --color-black: oklch(98.5% 0 0);
   --color-zinc-50: oklch(14.1% 0.005 285.823);
   --color-zinc-100: oklch(21% 0.006 285.885);
   --color-zinc-200: oklch(27.4% 0.006 286.033);
@@ -203,7 +202,6 @@
 
 .dark .theme-fixed {
   --color-white: #fff;
-  --color-black: #000;
   --color-zinc-50: oklch(98.5% 0 0);
   --color-zinc-100: oklch(96.7% 0.001 286.375);
   --color-zinc-200: oklch(92% 0.004 286.32);

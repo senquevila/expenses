@@ -13,7 +13,7 @@ class TestCalculatePeriodTotal(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.period = Period.objects.create(month=1, year=2026, closed=False)
-        cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        cls.currency = Currency.objects.get(alpha3="HNL")
         cls.account = Account.objects.create(name="Food", sign=Account.HABER)
 
     def _make_transaction(self, amount):
@@ -49,7 +49,7 @@ class TestCalculatePeriodTotal(TestCase):
 class TestPeriodToggleEndpoint(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        cls.currency = Currency.objects.get(alpha3="HNL")
         cls.account = Account.objects.create(name="Food", sign=Account.HABER)
 
     def setUp(self):
@@ -111,7 +111,7 @@ class TestPeriodToggleEndpoint(AuthTestCase):
 class TestPeriodSummaryEndpoint(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.currency = Currency.objects.create(alpha3="HNL", name="Lempira")
+        cls.currency = Currency.objects.get(alpha3="HNL")
         cls.food = Account.objects.create(name="Food", sign=Account.HABER)
         cls.transport = Account.objects.create(name="Transport", sign=Account.HABER)
 
