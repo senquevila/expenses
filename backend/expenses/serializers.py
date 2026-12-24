@@ -212,6 +212,8 @@ class LoanReaderSerializer(CurrencyMixin, serializers.ModelSerializer):
     monthly_payment = serializers.SerializerMethodField()
     percentage = serializers.SerializerMethodField()
     end_date = serializers.SerializerMethodField()
+    remaining = serializers.SerializerMethodField()
+    remaining_months = serializers.IntegerField(read_only=True)
 
     def get_amount(self, obj):
         return {"value": obj.amount, "currency": self.get_currency_code(obj)}
@@ -224,6 +226,9 @@ class LoanReaderSerializer(CurrencyMixin, serializers.ModelSerializer):
 
     def get_end_date(self, obj):
         return obj.end_date.isoformat() if obj.end_date else None
+
+    def get_remaining(self, obj):
+        return {"value": obj.remaining_amount, "currency": self.get_currency_code(obj)}
 
     class Meta:
         model = Loan

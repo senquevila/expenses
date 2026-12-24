@@ -319,6 +319,20 @@ class Loan(models.Model):
         return self.start_date + relativedelta(months=self.months)
 
     @property
+    def remaining_months(self) -> int:
+        """Whole months left until end_date (partial months are not counted)."""
+        today = timezone.now().date()
+        if self.end_date <= today:
+            return 0
+        diff = relativedelta(self.end_date, today)
+        return diff.years * 12 + diff.months
+
+    @property
+    def remaining_amount(self) -> Decimal:
+        """Approximate amount still owed, in the loan's currency: monthly payment x months left."""
+        return self.monthly_payment * self.remaining_months
+
+    @property
     def percentage(self):
         start_date = self.start_date
         end_date = self.end_date

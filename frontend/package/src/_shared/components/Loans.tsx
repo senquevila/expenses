@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import type { Loan } from "@/_models/loan.model";
 import LoanForm from "@/_shared/components/LoanForm";
 import { MissingRates } from "@/_shared/components/MissingRates";
@@ -35,6 +36,7 @@ export function Loans() {
   const [filter, setFilter] = useState<"all" | "active">("active");
   const [open, setOpen] = useState(false);
   const [editingLoan, setEditingLoan] = useState<Loan | null>(null);
+  const t = useT();
   const {
     items: loans,
     summary,
@@ -82,31 +84,31 @@ export function Loans() {
         </Dialog.Root>
       </div>
 
-      <div className="flex gap-8 mb-6 p-4 bg-white rounded-lg shadow-sm">
+      <div className="flex gap-8 mb-6 p-5 bg-zinc-200 border border-zinc-300 rounded-lg">
         <div>
-          <p className="text-xs text-zinc-500 uppercase tracking-wide">
+          <p className="text-xs font-medium text-zinc-600 uppercase tracking-wide">
             Remaining Debt
           </p>
           {summaryLoading || !summary ? (
-            <div className="h-7 w-24 bg-zinc-100 rounded animate-pulse mt-1" />
+            <div className="h-8 w-28 bg-zinc-300 rounded animate-pulse mt-1" />
           ) : (
             <Money
               value={summary.remaining}
-              className="text-xl font-bold text-zinc-900"
+              className="text-2xl font-bold text-zinc-900"
             />
           )}
         </div>
-        <div className="w-px bg-zinc-100" />
+        <div className="w-px bg-zinc-300" />
         <div>
-          <p className="text-xs text-zinc-500 uppercase tracking-wide">
+          <p className="text-xs font-medium text-zinc-600 uppercase tracking-wide">
             Monthly Payment
           </p>
           {summaryLoading || !summary ? (
-            <div className="h-7 w-24 bg-zinc-100 rounded animate-pulse mt-1" />
+            <div className="h-8 w-28 bg-zinc-300 rounded animate-pulse mt-1" />
           ) : (
             <Money
               value={summary.monthly}
-              className="text-xl font-bold text-zinc-900"
+              className="text-2xl font-bold text-zinc-900"
             />
           )}
         </div>
@@ -232,19 +234,36 @@ export function Loans() {
                 <Money value={loan.monthly_payment} />
               </div>
               <div>
-                <p className="text-zinc-500">Progress</p>
-                <p className="font-semibold">
-                  {loanProgress(loan.start_date, loan.months)}%
+                <p className="text-zinc-500">{t("loans.remaining")}</p>
+                <Money
+                  value={{
+                    ...loan.remaining,
+                    value: -Math.abs(loan.remaining.value),
+                  }}
+                />
+                <p className="text-xs text-zinc-500">
+                  {loan.remaining_months} {t("loans.monthsLeft")}
                 </p>
               </div>
             </div>
-            <div className="w-full bg-zinc-100 rounded-full h-2 mb-4">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-sm text-zinc-500 tabular-nums w-10">
+                {loanProgress(loan.start_date, loan.months)}%
+              </span>
               <div
-                className="bg-zinc-900 h-2 rounded-full transition-all"
-                style={{
-                  width: `${loanProgress(loan.start_date, loan.months)}%`,
-                }}
-              />
+                className="flex-1 bg-zinc-200 rounded-full h-2"
+                role="progressbar"
+                aria-valuenow={loanProgress(loan.start_date, loan.months)}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              >
+                <div
+                  className="bg-zinc-900 h-2 rounded-full transition-all"
+                  style={{
+                    width: `${loanProgress(loan.start_date, loan.months)}%`,
+                  }}
+                />
+              </div>
             </div>
             <div className="pt-4 border-t border-zinc-100">
               {loan.is_active ? (

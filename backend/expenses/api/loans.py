@@ -1,10 +1,8 @@
 # django imports
 from decimal import Decimal
 
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.db.models import F
-from django.utils import timezone
 from rest_framework import viewsets
 from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
@@ -54,20 +52,13 @@ class LoanViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=["get"], url_path="summary")
     def summary(self, request, *args, **kwargs):
         active_loans = Loan.objects.filter(is_active=True).select_related("currency")
-        today = timezone.now().date()
         total_monthly = Decimal(0)
         total_remaining = Decimal(0)
 
         for loan in active_loans:
             local_monthly = loan.get_local_monthly_payment
             total_monthly += local_monthly
-            end_date = loan.end_date
-            if end_date > today:
-                diff = relativedelta(end_date, today)
-                remaining_months = diff.years * 12 + diff.months
-            else:
-                remaining_months = 0
-            total_remaining += local_monthly * remaining_months
+            total_remaining += local_monthly * loan.remaining_months
 
         currency = settings.DEFAULT_CURRENCY
         return Response(

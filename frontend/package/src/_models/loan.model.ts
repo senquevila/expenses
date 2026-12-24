@@ -13,6 +13,8 @@ export const LoanSchema = z.object({
   is_active: z.boolean(),
   bank: z.string(),
   currency: z.number().int().positive(),
+  remaining: MoneySchema,
+  remaining_months: z.number().int().nonnegative(),
 });
 
 export const LoansResponseSchema = z.object({

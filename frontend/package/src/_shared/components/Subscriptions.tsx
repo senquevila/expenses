@@ -60,17 +60,17 @@ export function Subscriptions() {
         </Dialog.Root>
       </div>
 
-      <div className="flex gap-8 mb-6 p-4 bg-white rounded-lg shadow-sm">
+      <div className="flex gap-8 mb-6 p-5 bg-zinc-200 border border-zinc-300 rounded-lg">
         <div>
-          <p className="text-xs text-zinc-500 uppercase tracking-wide">
+          <p className="text-xs font-medium text-zinc-600 uppercase tracking-wide">
             Monthly Total
           </p>
           {summaryLoading || !summary ? (
-            <div className="h-7 w-24 bg-zinc-100 rounded animate-pulse mt-1" />
+            <div className="h-8 w-28 bg-zinc-300 rounded animate-pulse mt-1" />
           ) : (
             <Money
               value={summary.total}
-              className="text-xl font-bold text-zinc-900"
+              className="text-2xl font-bold text-zinc-900"
             />
           )}
         </div>

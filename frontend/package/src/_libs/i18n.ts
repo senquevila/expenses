@@ -70,6 +70,8 @@ const en = {
   "rates.missing":
     "The total counts these currencies 1:1 because they have no exchange rate:",
   "rates.fix": "Fetch the rate in Programs",
+  "loans.remaining": "Remaining (approx.)",
+  "loans.monthsLeft": "months left",
 };
 
 type Key = keyof typeof en;
@@ -145,6 +147,8 @@ const es: Record<Key, string> = {
   "rates.missing":
     "El total cuenta estas monedas 1:1 porque no tienen tasa de cambio:",
   "rates.fix": "Obtén la tasa en Programas",
+  "loans.remaining": "Faltante aprox.",
+  "loans.monthsLeft": "meses restantes",
 };
 
 const dictionaries = { en, es };
