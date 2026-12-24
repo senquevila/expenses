@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.contrib.auth.models import User
 from django.db.models import Count
 from django.utils import timezone
 
@@ -7,6 +8,7 @@ from expenses.models import (
     AccountAssociation,
     Currency,
     CurrencyConvert,
+    EmailVerification,
     Loan,
     Period,
     ProgramTransaction,
@@ -224,3 +226,29 @@ class SubscriptionAdmin(admin.ModelAdmin):
     list_display = ("name", "subscription_type", "monthly_payment", "is_active")
     list_filter = ("is_active", "subscription_type")
     ordering = ["subscription_type", "monthly_payment"]
+
+
+@admin.register(EmailVerification)
+class EmailVerificationAdmin(admin.ModelAdmin):
+    """Sign-up queue: approve verified users with the action."""
+
+    list_display = ("user", "email", "verified_at", "is_active")
+    list_filter = ("verified_at", "user__is_active")
+    fields = ("user", "sent_at", "attempts", "verified_at")
+    readonly_fields = fields
+    actions = ["approve_users"]
+
+    @admin.display(ordering="user__email")
+    def email(self, obj):
+        return obj.user.email
+
+    @admin.display(boolean=True)
+    def is_active(self, obj):
+        return obj.user.is_active
+
+    @admin.action(description="Approve (activate) selected verified users")
+    def approve_users(self, request, queryset):
+        count = User.objects.filter(email_verification__in=queryset.filter(verified_at__isnull=False)).update(
+            is_active=True
+        )
+        messages.success(request, f"Activated {count} users (unverified ones skipped)")

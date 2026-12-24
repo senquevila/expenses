@@ -16,12 +16,35 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import apiClient from "@/_libs/api/client";
+import { useT } from "@/_libs/i18n";
+import { usePrefsStore } from "@/_store/prefs.store";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const isLogin = pathname?.startsWith("/login");
+  const isLogin = /^\/(login|signup)/.test(pathname ?? ""); // public pages
   const [authed, setAuthed] = useState(false);
+  const [mounted, setMounted] = useState(false); // prefs live in localStorage: skip SSR markup
+  const t = useT();
+  const { lang, theme } = usePrefsStore();
+
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () =>
+      document.documentElement.classList.toggle(
+        "dark",
+        theme === "dark" || (theme === "system" && media.matches),
+      );
+    apply();
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [theme]);
 
   // ponytail: client-side guard only; the API itself enforces auth
   useEffect(() => {
@@ -38,15 +61,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { path: "/", label: "Dashboard", icon: LayoutDashboard },
-    { path: "/periods", label: "Periods", icon: Calendar },
-    { path: "/accounts", label: "Accounts", icon: Wallet },
-    { path: "/transactions", label: "Transactions", icon: ArrowLeftRight },
-    { path: "/uploads", label: "Uploads", icon: Upload },
-    { path: "/loans", label: "Loans", icon: CreditCard },
-    { path: "/subscriptions", label: "Subscriptions", icon: RotateCcw },
-    { path: "/associations", label: "Associations", icon: Link2 },
-    { path: "/settings", label: "Settings", icon: SettingsIcon },
+    { path: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { path: "/periods", label: t("nav.periods"), icon: Calendar },
+    { path: "/accounts", label: t("nav.accounts"), icon: Wallet },
+    {
+      path: "/transactions",
+      label: t("nav.transactions"),
+      icon: ArrowLeftRight,
+    },
+    { path: "/uploads", label: t("nav.uploads"), icon: Upload },
+    { path: "/loans", label: t("nav.loans"), icon: CreditCard },
+    { path: "/subscriptions", label: t("nav.subscriptions"), icon: RotateCcw },
+    { path: "/associations", label: t("nav.associations"), icon: Link2 },
+    { path: "/settings", label: t("nav.settings"), icon: SettingsIcon },
   ];
 
   const isActive = (path: string) => {
@@ -56,13 +83,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return pathname?.startsWith(path);
   };
 
+  if (!mounted) return null;
   if (isLogin) return <>{children}</>;
   if (!authed) return null;
 
   return (
     <div className="flex h-screen w-full">
       {/* Side Navigation */}
-      <aside className="w-64 bg-zinc-900 text-white flex flex-col">
+      <aside className="theme-fixed w-64 bg-zinc-900 text-white flex flex-col">
         <div className="p-6 border-b border-zinc-800">
           <h1 className="text-xl font-semibold">Expenses</h1>
         </div>
@@ -96,7 +124,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           className="m-4 flex items-center gap-3 px-4 py-3 rounded-lg text-zinc-400 hover:bg-zinc-800/50 hover:text-white"
         >
           <LogOut className="size-5" />
-          <span>Logout</span>
+          <span>{t("nav.logout")}</span>
         </button>
       </aside>
 

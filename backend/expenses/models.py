@@ -405,3 +405,19 @@ class Subscription(models.Model):
         )
         exchange = currency_convert.exchange if currency_convert else Decimal(1)
         return self.monthly_payment * exchange
+
+
+class EmailVerification(models.Model):
+    """8-digit sign-up code sent by email. Verified users still wait for an admin to activate them."""
+
+    CODE_TTL = timedelta(minutes=15)
+    MAX_ATTEMPTS = 5
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="email_verification")
+    code_hash = models.CharField(max_length=128)
+    sent_at = models.DateTimeField(default=timezone.now)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    verified_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.user} ({'verified' if self.verified_at else 'pending'})"

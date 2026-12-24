@@ -7,7 +7,7 @@ from expenses.models import Period, Transaction
 
 @receiver(post_save, sender=Budget)
 def create_budget_from_expenses(sender, instance, created, **kwargs):
-    if created:
+    if created and not kwargs.get("raw"):  # raw = loaddata/restore
         # Calculate the previous period
         year = instance.period.year
         month = instance.period.month

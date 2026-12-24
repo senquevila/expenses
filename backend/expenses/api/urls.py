@@ -25,6 +25,12 @@ urlpatterns = [
     path("", include(router.urls)),
     path("auth/login/", obtain_auth_token, name="api-auth-login"),
     path("auth/logout/", api_views.logout_view, name="api-auth-logout"),
+    path("auth/me/", api_views.me_view, name="api-auth-me"),
+    path("auth/signup/", api_views.signup_view, name="api-auth-signup"),
+    path("auth/verify/", api_views.verify_email_view, name="api-auth-verify"),
+    path("auth/resend/", api_views.resend_code_view, name="api-auth-resend"),
+    path("auth/password/", api_views.password_view, name="api-auth-password"),
+    path("backup/", api_views.backup_view, name="api-backup"),
     # currencies
     path(
         "create_usd_exchange/",
