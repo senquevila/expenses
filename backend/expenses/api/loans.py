@@ -10,12 +10,14 @@ from rest_framework.decorators import action
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
-# models import
 from expenses.models import Loan
 from expenses.serializers import (
     LoanReaderSerializer,
     LoanWriterSerializer,
 )
+
+# models import
+from expenses.utils.tools import missing_rates
 
 
 class LoanViewSet(viewsets.ModelViewSet):
@@ -72,5 +74,6 @@ class LoanViewSet(viewsets.ModelViewSet):
             {
                 "monthly": {"value": total_monthly, "currency": currency},
                 "remaining": {"value": total_remaining, "currency": currency},
+                "missing_rates": missing_rates(active_loans),
             }
         )

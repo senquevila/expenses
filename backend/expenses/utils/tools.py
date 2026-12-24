@@ -137,3 +137,12 @@ def create_dollar_conversion() -> tuple:
         return {"message": "Exchange created"}, status.HTTP_201_CREATED
 
     return {"message": "Exchange already exists"}, status.HTTP_204_NO_CONTENT
+
+
+def missing_rates(items) -> list[str]:
+    """Currencies of `items` (objects with .currency) that have no exchange rate, so their
+    local amount silently falls back to 1:1. Shown as a warning next to the totals."""
+    codes = {i.currency.alpha3 for i in items} - {settings.DEFAULT_CURRENCY}
+    rates = CurrencyConvert.objects.filter(currency__alpha3__in=codes)
+    with_rate = set(rates.values_list("currency__alpha3", flat=True))
+    return sorted(codes - with_rate)

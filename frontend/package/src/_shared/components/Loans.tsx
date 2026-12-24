@@ -5,6 +5,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Loan } from "@/_models/loan.model";
 import LoanForm from "@/_shared/components/LoanForm";
+import { MissingRates } from "@/_shared/components/MissingRates";
 import Money from "@/_shared/components/Money";
 import { useLoanStore } from "@/_store/loan.store";
 
@@ -110,6 +111,8 @@ export function Loans() {
           )}
         </div>
       </div>
+
+      <MissingRates codes={summary?.missing_rates} />
 
       <Dialog.Root
         open={!!editingLoan}

@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Subscription } from "@/_models/subscription.model";
+import { MissingRates } from "@/_shared/components/MissingRates";
 import Money from "@/_shared/components/Money";
 import SubscriptionForm from "@/_shared/components/SubscriptionForm";
 import { useSubscriptionStore } from "@/_store/subscription.store";
@@ -74,6 +75,8 @@ export function Subscriptions() {
           )}
         </div>
       </div>
+
+      <MissingRates codes={summary?.missing_rates} />
 
       <Dialog.Root
         open={!!editingSubscription}

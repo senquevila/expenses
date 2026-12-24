@@ -14,6 +14,7 @@ from expenses.serializers import (
     SubscriptionReaderSerializer,
     SubscriptionWriteSerializer,
 )
+from expenses.utils.tools import missing_rates
 
 
 class SubscriptionViewSet(viewsets.ModelViewSet):
@@ -51,4 +52,6 @@ class SubscriptionViewSet(viewsets.ModelViewSet):
     def summary(self, request, *args, **kwargs):
         active = Subscription.objects.filter(is_active=True).select_related("currency")
         total = sum((s.get_local_monthly_payment for s in active), Decimal(0))
-        return Response({"total": {"value": total, "currency": settings.DEFAULT_CURRENCY}})
+        return Response(
+            {"total": {"value": total, "currency": settings.DEFAULT_CURRENCY}, "missing_rates": missing_rates(active)}
+        )

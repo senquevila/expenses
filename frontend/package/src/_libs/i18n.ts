@@ -67,6 +67,9 @@ const en = {
   "settings.restored": "Backup restored",
   "settings.adminOnly": "Only administrators can make or restore backups.",
   "common.error": "Something went wrong",
+  "rates.missing":
+    "The total counts these currencies 1:1 because they have no exchange rate:",
+  "rates.fix": "Fetch the rate in Programs",
 };
 
 type Key = keyof typeof en;
@@ -139,6 +142,9 @@ const es: Record<Key, string> = {
   "settings.adminOnly":
     "Solo los administradores pueden crear o cargar respaldos.",
   "common.error": "Algo salió mal",
+  "rates.missing":
+    "El total cuenta estas monedas 1:1 porque no tienen tasa de cambio:",
+  "rates.fix": "Obtén la tasa en Programas",
 };
 
 const dictionaries = { en, es };

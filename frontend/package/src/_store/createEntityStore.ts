@@ -2,8 +2,6 @@ import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-const SUMMARY_TTL_MS = 24 * 60 * 60 * 1000;
-
 interface EntityService<TItem, TSummary, TCreate, TUpdate> {
   getAll: (isActive?: boolean) => Promise<TItem[]>;
   getSummary: () => Promise<TSummary>;
@@ -15,13 +13,12 @@ interface EntityService<TItem, TSummary, TCreate, TUpdate> {
 export interface EntityState<TItem, TSummary, TCreate, TUpdate> {
   items: TItem[];
   summary: TSummary | null;
-  summaryFetchedAt: number | null;
   loading: boolean;
   summaryLoading: boolean;
   error: string | null;
 
   fetchAll: (isActive?: boolean) => Promise<void>;
-  fetchSummary: (force?: boolean) => Promise<void>;
+  fetchSummary: () => Promise<void>;
   add: (data: TCreate) => Promise<void>;
   edit: (id: number, data: TUpdate) => Promise<void>;
   toggle: (id: number) => Promise<void>;
@@ -44,21 +41,16 @@ export function createEntityStore<
       (set, get) => ({
         items: [],
         summary: null,
-        summaryFetchedAt: null,
         loading: false,
         summaryLoading: false,
         error: null,
 
-        fetchSummary: async (force = false) => {
-          const { summary, summaryFetchedAt } = get();
-          const isStale =
-            !summaryFetchedAt || Date.now() - summaryFetchedAt > SUMMARY_TTL_MS;
-          if (!force && summary && !isStale) return;
-
-          set({ summaryLoading: true });
+        // Always refetch (totals change with exchange rates, programs, other users);
+        // the persisted summary is shown meanwhile, so the skeleton only appears the first time.
+        fetchSummary: async () => {
+          set({ summaryLoading: !get().summary });
           try {
-            const data = await service.getSummary();
-            set({ summary: data, summaryFetchedAt: Date.now() });
+            set({ summary: await service.getSummary() });
           } catch (err) {
             console.error(
               `Failed to fetch ${plural.toLowerCase()} summary:`,
@@ -88,7 +80,7 @@ export function createEntityStore<
             const newItem = await service.create(data);
             set((state) => ({ items: [...state.items, newItem] }));
             toast.success(`${label} created`);
-            await get().fetchSummary(true);
+            await get().fetchSummary();
           } catch (err) {
             console.error(`Failed to add ${label.toLowerCase()}:`, err);
             toast.error(`Failed to add ${label.toLowerCase()}`);
@@ -107,7 +99,7 @@ export function createEntityStore<
               ),
             }));
             toast.success(`${label} updated`);
-            await get().fetchSummary(true);
+            await get().fetchSummary();
           } catch (err) {
             console.error(`Failed to update ${label.toLowerCase()}:`, err);
             toast.error(`Failed to update ${label.toLowerCase()}`);
@@ -128,7 +120,7 @@ export function createEntityStore<
             toast.success(
               `${label} marked as ${isActive ? "active" : "inactive"}`,
             );
-            await get().fetchSummary(true);
+            await get().fetchSummary();
           } catch {
             toast.error(`Failed to update ${label.toLowerCase()}`);
           } finally {
@@ -138,10 +130,7 @@ export function createEntityStore<
       }),
       {
         name: persistName,
-        partialize: (state) => ({
-          summary: state.summary,
-          summaryFetchedAt: state.summaryFetchedAt,
-        }),
+        partialize: (state) => ({ summary: state.summary }),
       },
     ),
   );

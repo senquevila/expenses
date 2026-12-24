@@ -41,6 +41,7 @@ export const ToggleResponseSchema = z.object({
 
 export const SubscriptionSummarySchema = z.object({
   total: MoneySchema,
+  missing_rates: z.array(z.string()).default([]),
 });
 
 // Types

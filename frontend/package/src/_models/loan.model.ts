@@ -42,6 +42,7 @@ export const ToggleResponseSchema = z.object({
 export const LoanSummarySchema = z.object({
   monthly: MoneySchema,
   remaining: MoneySchema,
+  missing_rates: z.array(z.string()).default([]),
 });
 
 // Types
