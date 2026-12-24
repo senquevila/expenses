@@ -1,4 +1,4 @@
-import { usePrefsStore } from "@/_store/prefs.store";
+import { type Lang, usePrefsStore } from "@/_store/prefs.store";
 
 const en = {
   "nav.dashboard": "Dashboard",
@@ -147,4 +147,94 @@ const dictionaries = { en, es };
 export function useT() {
   const lang = usePrefsStore((s) => s.lang);
   return (key: Key) => dictionaries[lang][key];
+}
+
+// Program (backend management command) name -> [title, description].
+// Missing entries fall back to the command name and its backend help text.
+const programTexts: Record<Lang, Record<string, [string, string]>> = {
+  en: {
+    apply_associations: [
+      "Apply associations",
+      "Re-assign transactions in active periods to the account of the association whose token they contain.",
+    ],
+    disable_completed_loans: [
+      "Disable completed loans",
+      "Deactivate loans whose end date has passed.",
+    ],
+    fetch_dollar_rate: [
+      "Fetch dollar rate",
+      "Fetch today's USD exchange rate (skipped if it already exists).",
+    ],
+    populate_local_amount: [
+      "Recalculate local amounts",
+      "Recalculate each transaction's amount in the local currency.",
+    ],
+    recalculate_identifiers: [
+      "Recalculate identifiers",
+      "Recalculate transaction identifiers to a uniform canonical hash.",
+    ],
+    refresh_period_total: [
+      "Refresh period totals",
+      "Recalculate each period's total from its transactions.",
+    ],
+    remove_duplicate_transactions: [
+      "Remove duplicate transactions",
+      "Find duplicate transactions and delete all but the oldest one.",
+    ],
+    remove_empty_uploads: [
+      "Remove empty uploads",
+      "Delete uploads that have no transactions.",
+    ],
+    remove_invalid_transactions: [
+      "Remove invalid transactions",
+      "Delete every transaction in the invalid account.",
+    ],
+  },
+  es: {
+    apply_associations: [
+      "Aplicar asociaciones",
+      "Reasigna las transacciones de los periodos activos a la cuenta de la asociación cuyo texto contienen.",
+    ],
+    disable_completed_loans: [
+      "Desactivar préstamos completados",
+      "Desactiva los préstamos cuya fecha de fin ya pasó.",
+    ],
+    fetch_dollar_rate: [
+      "Obtener tasa del dólar",
+      "Obtiene la tasa de cambio del USD de hoy (se omite si ya existe).",
+    ],
+    populate_local_amount: [
+      "Recalcular montos locales",
+      "Recalcula el monto de cada transacción en la moneda local.",
+    ],
+    recalculate_identifiers: [
+      "Recalcular identificadores",
+      "Recalcula los identificadores de las transacciones con un hash uniforme.",
+    ],
+    refresh_period_total: [
+      "Actualizar totales de periodos",
+      "Recalcula el total de cada periodo a partir de sus transacciones.",
+    ],
+    remove_duplicate_transactions: [
+      "Eliminar transacciones duplicadas",
+      "Busca transacciones duplicadas y borra todas menos la más antigua.",
+    ],
+    remove_empty_uploads: [
+      "Eliminar cargas vacías",
+      "Borra las cargas que no tienen transacciones.",
+    ],
+    remove_invalid_transactions: [
+      "Eliminar transacciones inválidas",
+      "Borra todas las transacciones de la cuenta inválida.",
+    ],
+  },
+};
+
+const humanize = (name: string) =>
+  name.replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase());
+
+export function useProgramText() {
+  const lang = usePrefsStore((s) => s.lang);
+  return (name: string, backendHelp: string) =>
+    programTexts[lang][name] ?? [humanize(name), backendHelp];
 }

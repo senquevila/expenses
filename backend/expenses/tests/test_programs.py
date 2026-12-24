@@ -5,6 +5,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from expenses.models import Account, Currency, Period, Transaction
+from expenses.utils.tools import parse_exchange
 
 
 class TestPrograms(TestCase):
@@ -39,7 +40,7 @@ class TestPrograms(TestCase):
     def test_failure_is_reported(self):
         response = self.run_program("fetch_dollar_rate")
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(response.json()["detail"], "Problem capturing exchange")
+        self.assertIn("Problem capturing exchange", response.json()["detail"])
 
     def test_unknown_and_builtin_commands_are_rejected(self):
         self.assertEqual(self.run_program("flush").status_code, 404)
@@ -48,3 +49,20 @@ class TestPrograms(TestCase):
         self.client.force_login(User.objects.create_user("bob"))
         self.assertEqual(self.client.get(reverse("api-programs")).status_code, 403)
         self.assertEqual(self.run_program("apply_associations").status_code, 403)
+
+
+class TestParseExchange(TestCase):
+    BANK_PAGE = '<span>Venta</span> L <strong id="vusd">26.9761</strong> <strong id="cusd">26.8419</strong>'
+
+    @override_settings(SCRAPING_TAG_ID="vusd")
+    def test_reads_element_by_id(self):
+        self.assertEqual(str(parse_exchange(self.BANK_PAGE)), "26.9761")
+
+    @override_settings(SCRAPING_TAG_ID="missing")
+    def test_missing_element_raises(self):
+        with self.assertRaises(ValueError):
+            parse_exchange(self.BANK_PAGE)
+
+    @override_settings(SCRAPING_TAG_ID="")
+    def test_text_fallback(self):
+        self.assertEqual(str(parse_exchange("<p>Venta: LPS.24.6150</p>")), "24.6150")

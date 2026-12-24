@@ -146,8 +146,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Web Scraping
 SCRAPING_URL = os.environ.get("SCRAPING_URL", "")
-SCRAPING_TAG_ID = os.environ.get("SCRAPING_TAG_ID", "")
-SCRAPING_TOKEN_SPLIT = os.environ.get("SCRAPING_TOKEN_SPLIT", "")
+SCRAPING_TAG_ID = os.environ.get("SCRAPING_TAG_ID", "")  # id of the element with the USD sale rate
 
 # CORS
 CORS_ALLOW_ALL_ORIGINS = False

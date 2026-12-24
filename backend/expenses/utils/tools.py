@@ -1,6 +1,8 @@
 import re
+import time
 from datetime import datetime
 from decimal import Decimal
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
@@ -12,6 +14,7 @@ from rest_framework import status
 from expenses.models import AccountAssociation, Currency, CurrencyConvert, Transaction
 
 DOLAR_CODE = "USD"
+SCRAPING_ATTEMPTS = 3
 
 
 def get_real_amount(expense: Transaction) -> float:
@@ -92,24 +95,40 @@ def remove_invalid_transactions() -> int:
     return rows
 
 
-def create_dollar_conversion() -> tuple:
-    def _get_amount_from_soap(soup) -> float:
-        print("---> Text from soup:", soup.get_text())
-        m = re.search(r"Venta:\s*LPS\.?([\d.]+)", soup.get_text())
-        return float(m.group(1))
+def parse_exchange(html) -> Decimal:
+    """Sale rate from the bank page: the element with id SCRAPING_TAG_ID (e.g. "vusd"),
+    or else text like "Venta: LPS.26.97"."""
+    soup = BeautifulSoup(html, "html.parser")
+    if settings.SCRAPING_TAG_ID:
+        tag = soup.find(id=settings.SCRAPING_TAG_ID)
+        if tag is None:
+            raise ValueError(f"No element with id {settings.SCRAPING_TAG_ID!r}")
+        text = tag.get_text()
+    else:
+        m = re.search(r"Venta:\s*LPS\.?([\d.,]+)", soup.get_text())
+        if m is None:
+            raise ValueError("No 'Venta: LPS.' text found")
+        text = m.group(1)
+    return Decimal(text.strip().replace(",", ""))
 
-    def _get_exchange() -> float:
+
+def create_dollar_conversion() -> tuple:
+    def _get_exchange() -> Decimal:
         req = Request(settings.SCRAPING_URL, headers={"User-Agent": "Mozilla/5.0"})
-        page = urlopen(req)
-        soup = BeautifulSoup(page, "html.parser")
-        return _get_amount_from_soap(soup)
+        for attempt in range(SCRAPING_ATTEMPTS):  # the bank answers an occasional 500
+            try:
+                with urlopen(req, timeout=20) as page:
+                    return parse_exchange(page.read())
+            except HTTPError:
+                if attempt == SCRAPING_ATTEMPTS - 1:
+                    raise
+                time.sleep(2)
 
     if not CurrencyConvert.objects.filter(date=datetime.today()).exists():
         try:
             exchange = _get_exchange()
         except Exception as e:
-            print(f"Error capturing exchange: {e}")
-            return {"message": "Problem capturing exchange"}, status.HTTP_424_FAILED_DEPENDENCY
+            return {"message": f"Problem capturing exchange: {e}"}, status.HTTP_424_FAILED_DEPENDENCY
 
         currency = Currency.objects.filter(alpha3=DOLAR_CODE).first()
 
