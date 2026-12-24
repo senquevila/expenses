@@ -1,7 +1,5 @@
 from django.contrib import admin, messages
 from django.contrib.auth.models import User
-from django.db.models import Count
-from django.utils import timezone
 
 from expenses.models import (
     Account,
@@ -17,7 +15,6 @@ from expenses.models import (
     Upload,
     UploadTemplate,
 )
-from expenses.utils.tools import change_account_from_assoc, remove_invalid_transactions
 
 
 def disabled_periods(PeriodAdmin, request, queryset):
@@ -75,25 +72,6 @@ class Last10UploadsFilter(admin.SimpleListFilter):
         return queryset
 
 
-def remove_invalid_expenses(TransactionAdmin, request, queryset):
-    deletes = remove_invalid_transactions()
-    messages.success(request=request, message=f"Removed {deletes} invalid expenses")
-
-
-remove_invalid_expenses.short_description = "Removed all the invalid expenses"
-
-
-def assoc_default_account(TransactionAdmin, request, queryset):
-    changes = change_account_from_assoc()
-    messages.success(
-        request=request,
-        message=f"Associated {len(changes)} expenses with Default account",
-    )
-
-
-assoc_default_account.short_description = "Associate expenses from default account"
-
-
 def update_local_amount(TransactionAdmin, request, queryset):
     changes = 0
     for transaction in queryset.all():
@@ -140,7 +118,7 @@ class TransactionAdmin(admin.ModelAdmin):
         "amount",
         "upload__file",
     )
-    actions = [remove_invalid_expenses, assoc_default_account, update_local_amount]
+    actions = [update_local_amount]
 
     def account_name(self, obj):
         return obj.account.name
@@ -160,22 +138,11 @@ class AccountAssociationAdmin(admin.ModelAdmin):
     )
 
 
-def remove_empty_uploads(UploadAdmin, request, queryset):
-    unused_uploads = Upload.objects.annotate(num_expenses=Count("transaction")).filter(num_expenses=0)
-    deletes = unused_uploads.count()
-    unused_uploads.delete()
-    messages.success(request=request, message=f"Removed {deletes} uploads")
-
-
-remove_empty_uploads.short_description = "Remove uploads with no transactions"
-
-
 @admin.register(Upload)
 class UploadAdmin(admin.ModelAdmin):
     list_display = ("file", "identifier", "template", "start_date", "end_date")
     search_fields = ("file", "identifier")
     list_filter = ("identifier", "upload_type", "upload_status")
-    actions = [remove_empty_uploads]
     ordering = ("-created",)
 
 
@@ -189,19 +156,6 @@ class UploadTemplateAdmin(admin.ModelAdmin):
 @admin.register(ProgramTransaction)
 class ProgramTransactionAdmin(admin.ModelAdmin):
     list_display = ("name", "start_date", "end_date", "active")
-
-
-def disable_completed_loans(LoanAdmin, request, queryset):
-    loans = Loan.objects.filter(is_active=True)
-    now = timezone.now().date()
-    completed = []
-    for loan in loans:
-        if loan.end_date < now:
-            completed.append(loan.pk)
-    completed_loans = Loan.objects.filter(id__in=completed)
-    updates = completed_loans.count()
-    completed_loans.update(is_active=False)
-    messages.success(request=request, message=f"Disabled {updates} completed loans")
 
 
 @admin.register(Loan)
@@ -218,7 +172,6 @@ class LoanAdmin(admin.ModelAdmin):
     )
     list_filter = ("is_active", "bank")
     ordering = ["bank", "-months"]
-    actions = [disable_completed_loans]
 
 
 @admin.register(Subscription)

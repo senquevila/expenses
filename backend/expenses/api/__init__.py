@@ -4,6 +4,7 @@ from .backup import *  # noqa
 from .currencies import *  # noqa
 from .loans import *  # noqa
 from .periods import *  # noqa
+from .programs import *  # noqa
 from .subscriptions import *  # noqa
 from .transactions import *  # noqa
 from .uploads import *  # noqa

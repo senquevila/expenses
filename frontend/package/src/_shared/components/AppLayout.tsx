@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  Play,
   RotateCcw,
   Settings as SettingsIcon,
   Upload,
@@ -73,6 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { path: "/loans", label: t("nav.loans"), icon: CreditCard },
     { path: "/subscriptions", label: t("nav.subscriptions"), icon: RotateCcw },
     { path: "/associations", label: t("nav.associations"), icon: Link2 },
+    { path: "/programs", label: t("nav.programs"), icon: Play },
     { path: "/settings", label: t("nav.settings"), icon: SettingsIcon },
   ];
 

@@ -1,5 +1,4 @@
 # django imports
-from django.db.models import Count
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -40,12 +39,6 @@ class UploadViewSet(viewsets.ModelViewSet):
         if self.action == "post_upload_step1":
             return UploadStep1Serializer
         return super().get_serializer_class()
-
-    @action(detail=False, methods=["delete"])
-    def remove_unused_uploads(self, request, *args, **kwargs):
-        unused_uploads = Upload.objects.annotate(num_expenses=Count("expense")).filter(num_expenses=0)
-        deletes, _ = unused_uploads.delete()
-        return Response(data={"files-removed": deletes}, status=status.HTTP_200_OK)
 
     @action(detail=False, methods=["post"], url_path="step1")
     def post_upload_step1(self, request, *args, **kwargs):

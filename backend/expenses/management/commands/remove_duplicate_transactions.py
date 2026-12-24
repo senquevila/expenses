@@ -6,6 +6,7 @@ from expenses.models import Transaction
 
 class Command(BaseCommand):
     help = "Find duplicate transactions and delete all but the oldest one"
+    destructive = True
 
     def add_arguments(self, parser):
         parser.add_argument(

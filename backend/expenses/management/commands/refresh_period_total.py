@@ -12,6 +12,4 @@ class Command(BaseCommand):
             period = Period.objects.get(pk=expense["period"])
             period.total = expense["total"]
             period.save()
-            print(f"Update period {str(period)} with {expense['total']}")
-        print("Done!")
-        return 0
+            self.stdout.write(f"Updated period {period} with {expense['total']}")

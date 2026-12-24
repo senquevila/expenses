@@ -31,10 +31,6 @@ urlpatterns = [
     path("auth/resend/", api_views.resend_code_view, name="api-auth-resend"),
     path("auth/password/", api_views.password_view, name="api-auth-password"),
     path("backup/", api_views.backup_view, name="api-backup"),
-    # currencies
-    path(
-        "create_usd_exchange/",
-        api_views.CreateDollarConversionView.as_view(),
-        name="create-dollar-convert",
-    ),
+    path("programs/", api_views.programs_view, name="api-programs"),
+    path("programs/<str:name>/run/", api_views.run_program_view, name="api-program-run"),
 ]

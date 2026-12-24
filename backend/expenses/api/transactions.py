@@ -4,7 +4,6 @@ from decimal import Decimal
 from django.conf import settings
 from django.db.models import Sum
 from rest_framework import status, viewsets
-from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
@@ -88,12 +87,6 @@ class TransactionViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return super().destroy(request, *args, **kwargs)
-
-    @action(detail=False, methods=["delete"])
-    def remove_invalid_expenses(self, request, *args, **kwargs):
-        invalid_expenses = Transaction.objects.filter(account__name=settings.INVALID_ACCOUNT)
-        deletes, _ = invalid_expenses.delete()
-        return Response(data={"transaction-removed": deletes}, status=status.HTTP_200_OK)
 
 
 class ProgramTransactionViewSet(viewsets.ModelViewSet):

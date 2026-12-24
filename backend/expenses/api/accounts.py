@@ -12,7 +12,6 @@ from expenses.serializers import (
     AccountTransferSerializer,
     AccountWriteSerializer,
 )
-from expenses.utils.tools import change_account_from_assoc
 
 
 class AccountViewSet(viewsets.ModelViewSet):
@@ -59,8 +58,3 @@ class AccountAssociationViewSet(viewsets.ModelViewSet):
         if self.action in ("list", "retrieve"):
             return AccountAssociationReadSerializer
         return AccountAssociationWriteSerializer
-
-    @action(detail=False, methods=["post"])
-    def execute(self, request):
-        data = change_account_from_assoc()
-        return JsonResponse(data={"updated": len(data), "transactions": data}, status=200)
