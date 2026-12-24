@@ -46,6 +46,7 @@ class TestPeriodDashboard(TestCase):
         self.assertEqual(data["one_off_total"], 100)
         self.assertEqual([c["name"] for c in data["top_categories"]], ["Rent", "Food"])
         self.assertEqual(data["largest_expense"]["account"], "Rent")
+        self.assertEqual(data["income_sources"], [{"name": "Salary", "amount": 1000}])
         self.assertEqual(len(data["daily"]), 28)
         self.assertEqual(data["daily"][0], {"day": "1", "expenses": 400, "income": 0})
         self.assertEqual(data["daily"][9]["income"], 1000)

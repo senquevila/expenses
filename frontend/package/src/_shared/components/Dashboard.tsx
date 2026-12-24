@@ -30,6 +30,7 @@ import type { UploadGaps } from "@/_models/upload.model";
 import { periodService } from "@/_services/period.service";
 import { uploadService } from "@/_services/upload.service";
 import Money from "@/_shared/components/Money";
+import MoneyFlowCard from "@/_shared/components/MoneyFlowCard";
 
 const MONTH_NAMES = [
   "January",
@@ -281,6 +282,8 @@ export function Dashboard() {
               currency={metrics.currency}
             />
           </div>
+
+          <MoneyFlowCard metrics={metrics} />
 
           {/* Row 3: Detail cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

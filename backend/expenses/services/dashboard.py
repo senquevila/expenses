@@ -47,7 +47,8 @@ def previous_period(period: Period) -> Period | None:
 
 def period_dashboard(period: Period, today: date) -> dict:
     prev = previous_period(period)
-    expenses, total_expenses, total_income = _split(_account_totals(period))
+    rows = _account_totals(period)
+    expenses, total_expenses, total_income = _split(rows)
     _, prev_expenses, prev_income = _split(_account_totals(prev))
     net = total_income - total_expenses
 
@@ -97,6 +98,9 @@ def period_dashboard(period: Period, today: date) -> dict:
         "daily_average": float(total_expenses / days_elapsed),
         "top_categories": categories[:TOP_CATEGORIES],
         "distribution": categories[:DISTRIBUTION_SIZE],
+        "income_sources": [
+            {"name": r["account__name"], "amount": float(abs(r["total"]))} for r in rows if r["account__sign"] > 0
+        ],
         "recurring_total": float(recurring),
         "one_off_total": float(total_expenses - recurring),
         "largest_expense": largest

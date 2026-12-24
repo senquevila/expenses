@@ -70,6 +70,7 @@ export const PeriodDashboardSchema = z.object({
   daily_average: z.number(),
   top_categories: z.array(CategorySchema),
   distribution: z.array(CategorySchema),
+  income_sources: z.array(z.object({ name: z.string(), amount: z.number() })),
   recurring_total: z.number(),
   one_off_total: z.number(),
   largest_expense: z
