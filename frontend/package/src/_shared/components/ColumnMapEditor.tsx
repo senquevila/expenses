@@ -4,8 +4,8 @@
 
 export type ColumnMapType = "credit_card" | "savings_account";
 
-// debit: positive = expense, credit: positive = income (backend flips negatives when only one kind is used)
-export type AmountKind = "debit" | "credit";
+// A positive amount is its column's kind (backend flips negatives when only one kind is used)
+export type AmountKind = "expense" | "income";
 
 export interface AmountColumn {
   col: number;
@@ -30,8 +30,8 @@ export const DEFAULT_COLUMN_MAPS: Record<ColumnMapType, ColumnMap> = {
     description: 2,
     currencyCol: 0,
     amounts: [
-      { col: 3, kind: "debit", currency: "HNL" },
-      { col: 4, kind: "debit", currency: "USD" },
+      { col: 3, kind: "expense", currency: "HNL" },
+      { col: 4, kind: "expense", currency: "USD" },
     ],
   },
   savings_account: {
@@ -40,8 +40,8 @@ export const DEFAULT_COLUMN_MAPS: Record<ColumnMapType, ColumnMap> = {
     description: 2,
     currencyCol: 0,
     amounts: [
-      { col: 3, kind: "debit" },
-      { col: 4, kind: "credit" },
+      { col: 3, kind: "expense" },
+      { col: 4, kind: "income" },
     ],
   },
 };
@@ -138,7 +138,7 @@ export default function ColumnMapEditor({
         {columnMap.amounts.map((a, i) => (
           <div key={i} className="flex items-center gap-1">
             <span
-              className={`inline-block w-3 h-3 shrink-0 rounded-sm ${a.kind === "debit" ? "bg-emerald-600" : "bg-purple-600"}`}
+              className={`inline-block w-3 h-3 shrink-0 rounded-sm ${a.kind === "expense" ? "bg-emerald-600" : "bg-purple-600"}`}
             />
             <input
               aria-label={`Amount ${i + 1} column`}
@@ -156,8 +156,8 @@ export default function ColumnMapEditor({
               }
               className="border border-zinc-300 rounded-md p-1 text-xs bg-white"
             >
-              <option value="debit">Debit</option>
-              <option value="credit">Credit</option>
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
             </select>
             <select
               aria-label={`Amount ${i + 1} currency`}
@@ -190,7 +190,7 @@ export default function ColumnMapEditor({
         onClick={() =>
           onColumnMapChange({
             ...columnMap,
-            amounts: [...columnMap.amounts, { col: 1, kind: "debit" }],
+            amounts: [...columnMap.amounts, { col: 1, kind: "expense" }],
           })
         }
         className="mt-2 text-xs text-zinc-600 underline hover:text-zinc-900"
@@ -198,8 +198,8 @@ export default function ColumnMapEditor({
         + Add amount
       </button>
       <p className="text-xs text-zinc-400 mt-1">
-        First non-empty amount wins. Debit = expense, credit = income; a
-        negative value flips it unless both kinds are used.
+        First non-empty amount wins. Expense column = expense, income column =
+        income; a negative value flips it unless both kinds are used.
       </p>
     </div>
   );

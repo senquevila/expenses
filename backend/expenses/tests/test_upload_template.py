@@ -12,7 +12,10 @@ class UploadTemplateCleanTest(AuthTestCase):
         cols = {
             "date": 1,
             "description": 2,
-            "amounts": [{"col": 3, "kind": "debit", "currency": "HNL"}, {"col": 4, "kind": "debit", "currency": "USD"}],
+            "amounts": [
+                {"col": 3, "kind": "expense", "currency": "HNL"},
+                {"col": 4, "kind": "expense", "currency": "USD"},
+            ],
         }
         self.make(Upload.UploadType.CREDIT_CARD, cols).clean()
 
@@ -21,7 +24,7 @@ class UploadTemplateCleanTest(AuthTestCase):
             "date": 1,
             "description": 4,
             "currencyCol": 5,
-            "amounts": [{"col": 6, "kind": "debit"}, {"col": 7, "kind": "credit"}],
+            "amounts": [{"col": 6, "kind": "expense"}, {"col": 7, "kind": "income"}],
         }
         self.make(Upload.UploadType.SAVINGS_ACCOUNT, cols).clean()
 
@@ -30,11 +33,11 @@ class UploadTemplateCleanTest(AuthTestCase):
             self.make(Upload.UploadType.CREDIT_CARD, {"date": 1, "description": 2, "amounts": []}).clean()
 
     def test_currency_col_zero_means_absent(self):
-        cols = {"date": 1, "description": 2, "currencyCol": 0, "amounts": [{"col": 3, "kind": "debit"}]}
+        cols = {"date": 1, "description": 2, "currencyCol": 0, "amounts": [{"col": 3, "kind": "expense"}]}
         self.make(Upload.UploadType.SAVINGS_ACCOUNT, cols).clean()
 
     def test_currency_col_negative_fails(self):
-        cols = {"date": 1, "description": 2, "currencyCol": -1, "amounts": [{"col": 3, "kind": "debit"}]}
+        cols = {"date": 1, "description": 2, "currencyCol": -1, "amounts": [{"col": 3, "kind": "expense"}]}
         with self.assertRaises(ValidationError):
             self.make(Upload.UploadType.SAVINGS_ACCOUNT, cols).clean()
 
@@ -60,7 +63,7 @@ class UploadTemplateCleanTest(AuthTestCase):
         data = {
             "name": "Bank",
             "upload_type": "SAVINGS_ACCOUNT",
-            "columns": {"date": 1, "description": 4, "currencyCol": 5, "amounts": [{"col": 6, "kind": "debit"}]},
+            "columns": {"date": 1, "description": 4, "currencyCol": 5, "amounts": [{"col": 6, "kind": "expense"}]},
         }
         response = self.client.post("/api/expenses/upload_templates/", data, content_type="application/json")
         self.assertEqual(response.status_code, 201)

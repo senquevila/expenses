@@ -13,9 +13,9 @@ class TestTransactionListTotal(AuthTestCase):
     def setUpTestData(cls):
         cls.period = Period.objects.create(month=1, year=2026, closed=False)
         currency = Currency.objects.get(alpha3="HNL")
-        cls.food = Account.objects.create(name="Food", sign=Account.HABER)
-        cls.rent = Account.objects.create(name="Rent", sign=Account.HABER)
-        card = Account.objects.create(name="Card payment", sign=Account.HABER, is_valid=False)
+        cls.food = Account.objects.create(name="Food", sign=Account.INCOME)
+        cls.rent = Account.objects.create(name="Rent", sign=Account.INCOME)
+        card = Account.objects.create(name="Card payment", sign=Account.INCOME, is_valid=False)
         for account, amount in [(cls.food, "100.00"), (cls.food, "50.25"), (cls.rent, "900.00"), (card, "5000.00")]:
             Transaction.objects.create(period=cls.period, account=account, currency=currency, amount=Decimal(amount))
 

@@ -114,8 +114,8 @@ export default function UploadForm({ onCancel }: UploadFormProps) {
         date: 1,
         description: 2,
         amounts: [
-          { col: 3, kind: "debit", currency: "HNL" },
-          { col: 4, kind: "debit", currency: "USD" },
+          { col: 3, kind: "expense", currency: "HNL" },
+          { col: 4, kind: "expense", currency: "USD" },
         ],
       }
     );

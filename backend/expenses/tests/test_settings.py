@@ -35,14 +35,14 @@ class TestBackup(TestCase):
         self.admin = User.objects.create_user("admin", password="x", is_staff=True)
         self.client.force_login(self.admin)
         currency = Currency.objects.get(alpha3="HNL")
-        account = Account.objects.create(name="Food", sign=Account.HABER)
+        account = Account.objects.create(name="Food", sign=Account.INCOME)
         ProgramTransaction.objects.create(account=account, currency=currency, amount=10, name="Rent", end_date=None)
         Period.objects.create(month=1, year=2026)
 
     def test_roundtrip_restores_exact_data(self):
         tx_count = Transaction.objects.count()
         backup = self.client.get(reverse("api-backup")).content
-        Account.objects.create(name="Added later", sign=Account.HABER)
+        Account.objects.create(name="Added later", sign=Account.INCOME)
         Period.objects.all().delete()
 
         response = self.client.post(reverse("api-backup"), {"file": SimpleUploadedFile("b.json", backup)})
@@ -51,7 +51,7 @@ class TestBackup(TestCase):
         self.assertTrue(Account.objects.filter(name="Food").exists())
         self.assertEqual(Period.objects.count(), 1)
         self.assertEqual(Transaction.objects.count(), tx_count)  # signal skipped on raw load
-        Account.objects.create(name="New", sign=Account.HABER)  # sequences reset -> no pk clash
+        Account.objects.create(name="New", sign=Account.INCOME)  # sequences reset -> no pk clash
 
     def test_bad_file_keeps_data(self):
         response = self.client.post(reverse("api-backup"), {"file": SimpleUploadedFile("b.json", b"not json")})

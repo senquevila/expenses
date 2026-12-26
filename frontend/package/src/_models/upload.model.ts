@@ -65,7 +65,7 @@ export const UploadTemplateSchema = z.object({
     amounts: z.array(
       z.object({
         col: z.number(),
-        kind: z.enum(["debit", "credit"]),
+        kind: z.enum(["expense", "income"]),
         currency: z.string().optional(),
       }),
     ),

@@ -4,7 +4,7 @@ from django.db import migrations
 # Records the app needs to work on a fresh database: the default currency (HNL) and USD
 # for forms and the dollar exchange, and the default accounts used by uploads.
 CURRENCIES = [("HNL", "Lempira"), ("USD", "US Dollar")]
-ACCOUNTS = [(settings.DEFAULT_EXPENSE_ACCOUNT, -1), (settings.DEFAULT_INCOME_ACCOUNT, 1)]  # Account.DEBE / HABER
+ACCOUNTS = [(settings.DEFAULT_EXPENSE_ACCOUNT, -1), (settings.DEFAULT_INCOME_ACCOUNT, 1)]  # Account.EXPENSE / INCOME
 
 
 def seed(apps, schema_editor):

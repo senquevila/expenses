@@ -13,9 +13,9 @@ class TestPeriodDashboard(AuthTestCase):
     @classmethod
     def setUpTestData(cls):
         cls.currency = Currency.objects.get(alpha3="HNL")
-        cls.rent = Account.objects.create(name="Rent", sign=Account.DEBE, account_type=Account.FIXED)
-        cls.food = Account.objects.create(name="Food", sign=Account.DEBE)
-        cls.salary = Account.objects.create(name="Salary", sign=Account.HABER)
+        cls.rent = Account.objects.create(name="Rent", sign=Account.EXPENSE, account_type=Account.FIXED)
+        cls.food = Account.objects.create(name="Food", sign=Account.EXPENSE)
+        cls.salary = Account.objects.create(name="Salary", sign=Account.INCOME)
         cls.prev = Period.objects.create(month=1, year=2026)
         cls.period = Period.objects.create(month=2, year=2026)
 

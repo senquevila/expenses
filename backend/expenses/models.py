@@ -62,11 +62,11 @@ class CurrencyConvert(models.Model):
 
 
 class Account(models.Model):
-    DEBE = -1
-    HABER = 1
+    EXPENSE = -1
+    INCOME = 1
     SIGN_TYPE = (
-        (DEBE, "Debe (-)"),
-        (HABER, "Haber (+)"),
+        (EXPENSE, "Gasto (-)"),
+        (INCOME, "Ingreso (+)"),
     )
     FIXED = "FIX"
     VARIABLE = "VAR"
@@ -185,7 +185,7 @@ class UploadTemplate(CreationModificationDateMixin):
         default=dict,
         help_text=_(
             'Columnas 1-based. Ej: {"date": 1, "description": 4, "currencyCol": 5, "amounts": '
-            '[{"col": 6, "kind": "debit"}, {"col": 7, "kind": "credit", "currency": "USD"}]}. '
+            '[{"col": 6, "kind": "expense"}, {"col": 7, "kind": "income", "currency": "USD"}]}. '
             "0 = la columna no existe en el archivo. currencyCol y currency son opcionales; "
             "sin ellas se usa la moneda escrita en el monto o la default."
         ),
@@ -218,8 +218,8 @@ class UploadTemplate(CreationModificationDateMixin):
             for i, amount in enumerate(amounts):
                 if not isinstance(amount, dict) or not is_col(amount.get("col")):
                     errors.append(f"amounts[{i}].col must be a column number >= 1")
-                elif amount.get("kind") not in ("debit", "credit"):
-                    errors.append(f"amounts[{i}].kind must be 'debit' or 'credit'")
+                elif amount.get("kind") not in ("expense", "income"):
+                    errors.append(f"amounts[{i}].kind must be 'expense' or 'income'")
         if errors:
             raise ValidationError({"columns": errors})
 

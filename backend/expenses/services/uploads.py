@@ -151,17 +151,17 @@ def _parse_amount_field(field: dict, default_currency: Currency) -> tuple[float 
 
 
 def _parse_row(row: dict, default_currency: Currency) -> tuple[float | None, Currency | None, bool]:
-    """First non-empty amount wins. A credit column is income, a debit column an expense.
+    """First non-empty amount wins. An income column is income, an expense column an expense.
 
-    When the row has both debit and credit columns the column decides alone (some banks print debits as negatives).
-    Otherwise a negative amount flips it, e.g. a card payment in a debit column is income.
+    When the row has both kinds of columns the column decides alone (some banks print expenses as negatives).
+    Otherwise a negative amount flips it, e.g. a card payment in an expense column is income.
     """
     amounts = row.get("amounts", [])
     has_both_kinds = len({a.get("kind") for a in amounts}) > 1
     for field in amounts:
         amount, currency = _parse_amount_field(field, default_currency)
         if amount:
-            is_income = field.get("kind") == "credit"
+            is_income = field.get("kind") == "income"
             if amount < 0 and not has_both_kinds:
                 is_income = not is_income
             return abs(amount), currency, is_income

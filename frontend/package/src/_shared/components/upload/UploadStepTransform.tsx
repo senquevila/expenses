@@ -37,11 +37,11 @@ const COL_COLORS = {
     cell: "bg-orange-500 text-white",
     header: "bg-orange-600 text-white",
   },
-  debit: {
+  expense: {
     cell: "bg-emerald-600 text-white",
     header: "bg-emerald-700 text-white",
   },
-  credit: {
+  income: {
     cell: "bg-purple-600 text-white",
     header: "bg-purple-700 text-white",
   },

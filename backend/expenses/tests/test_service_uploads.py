@@ -19,22 +19,28 @@ def cc_row(row_number, date_str, description, local_amount="", local_currency="H
         "date": date_str,
         "description": description,
         "amounts": [
-            {"amount": local_amount, "currency": local_currency, "kind": "debit"},
-            {"amount": usd_amount, "currency": usd_currency, "kind": "debit"},
+            {"amount": local_amount, "currency": local_currency, "kind": "expense"},
+            {"amount": usd_amount, "currency": usd_currency, "kind": "expense"},
         ],
     }
 
 
 def sa_row(
-    row_number, date_str, description, debit_amount="", debit_currency="HNL", credit_amount="", credit_currency="HNL"
+    row_number,
+    date_str,
+    description,
+    expense_amount="",
+    expense_currency="HNL",
+    income_amount="",
+    income_currency="HNL",
 ):
     return {
         "row_number": row_number,
         "date": date_str,
         "description": description,
         "amounts": [
-            {"amount": debit_amount, "currency": debit_currency, "kind": "debit"},
-            {"amount": credit_amount, "currency": credit_currency, "kind": "credit"},
+            {"amount": expense_amount, "currency": expense_currency, "kind": "expense"},
+            {"amount": income_amount, "currency": income_currency, "kind": "income"},
         ],
     }
 
@@ -240,19 +246,19 @@ class TestParseAmountField(BaseServiceTestCase):
 
 
 class TestParseRow(BaseServiceTestCase):
-    def test_debit_is_expense(self):
-        amount, currency, is_income = _parse_row(sa_row(1, "2024-01-15", "RENT", debit_amount="5000.00"), self.hnl)
+    def test_expense_column_is_expense(self):
+        amount, currency, is_income = _parse_row(sa_row(1, "2024-01-15", "RENT", expense_amount="5000.00"), self.hnl)
         self.assertEqual(amount, 5000.0)
         self.assertEqual(currency, self.hnl)
         self.assertFalse(is_income)
 
-    def test_credit_is_income(self):
-        amount, _, is_income = _parse_row(sa_row(1, "2024-01-15", "SALARY", credit_amount="10000.00"), self.hnl)
+    def test_income_column_is_income(self):
+        amount, _, is_income = _parse_row(sa_row(1, "2024-01-15", "SALARY", income_amount="10000.00"), self.hnl)
         self.assertEqual(amount, 10000.0)
         self.assertTrue(is_income)
 
-    def test_negative_debit_with_credit_column_stays_expense(self):
-        row = sa_row(1, "2024-01-15", "RENT", debit_amount="-5000.00")
+    def test_negative_expense_with_income_column_stays_expense(self):
+        row = sa_row(1, "2024-01-15", "RENT", expense_amount="-5000.00")
         amount, _, is_income = _parse_row(row, self.hnl)
         self.assertEqual(amount, 5000.0)
         self.assertFalse(is_income)
@@ -262,8 +268,8 @@ class TestParseRow(BaseServiceTestCase):
         self.assertEqual(amount, 50.0)
         self.assertTrue(is_income)
 
-    def test_negative_credit_column_alone_is_expense(self):
-        row = {"amounts": [{"amount": "-30.00", "currency": "", "kind": "credit"}]}
+    def test_negative_income_column_alone_is_expense(self):
+        row = {"amounts": [{"amount": "-30.00", "currency": "", "kind": "income"}]}
         amount, _, is_income = _parse_row(row, self.hnl)
         self.assertEqual(amount, 30.0)
         self.assertFalse(is_income)
@@ -279,12 +285,12 @@ class TestParseRow(BaseServiceTestCase):
         self.assertEqual(_parse_row(sa_row(1, "2024-01-15", "X"), self.hnl), (None, None, False))
 
     def test_currency_embedded_in_amount(self):
-        row = {"amounts": [{"amount": "USD 12.50", "currency": "", "kind": "debit"}]}
+        row = {"amounts": [{"amount": "USD 12.50", "currency": "", "kind": "expense"}]}
         _, currency, _ = _parse_row(row, self.hnl)
         self.assertEqual(currency, self.usd)
 
     def test_explicit_currency_beats_embedded(self):
-        row = {"amounts": [{"amount": "$12.50", "currency": "HNL", "kind": "debit"}]}
+        row = {"amounts": [{"amount": "$12.50", "currency": "HNL", "kind": "expense"}]}
         _, currency, _ = _parse_row(row, self.usd)
         self.assertEqual(currency, self.hnl)
 
@@ -404,8 +410,8 @@ class TestProcessUploadResult(BaseServiceTestCase):
 
     # --- Successful savings account processing ---
 
-    def test_creates_savings_account_transaction_from_debit(self):
-        rows = [sa_row(1, "2024-01-15", "RENT", debit_amount="5000.00")]
+    def test_creates_savings_account_transaction_from_expense(self):
+        rows = [sa_row(1, "2024-01-15", "RENT", expense_amount="5000.00")]
         upload = self._make_sa_upload(rows)
 
         process_upload_result(upload)
@@ -416,8 +422,8 @@ class TestProcessUploadResult(BaseServiceTestCase):
         self.assertEqual(float(t.amount), 5000.0)
         self.assertEqual(t.account, self.expense_account)
 
-    def test_savings_account_credit_uses_income_account(self):
-        rows = [sa_row(1, "2024-01-15", "SALARY", credit_amount="10000.00")]
+    def test_savings_account_income_uses_income_account(self):
+        rows = [sa_row(1, "2024-01-15", "SALARY", income_amount="10000.00")]
         upload = self._make_sa_upload(rows)
 
         process_upload_result(upload)
@@ -522,7 +528,7 @@ class TestProcessUploadResult(BaseServiceTestCase):
     # --- Account association ---
 
     def test_account_association_overrides_default_account(self):
-        special_account = Account.objects.create(name="Supermercado", sign=Account.DEBE)
+        special_account = Account.objects.create(name="Supermercado", sign=Account.EXPENSE)
         AccountAssociation.objects.create(account=special_account, token="WALMART")
         rows = [cc_row(1, "2024-01-15", "WALMART STORE", local_amount="100.00")]
         upload = self._make_cc_upload(rows)
@@ -533,7 +539,7 @@ class TestProcessUploadResult(BaseServiceTestCase):
         self.assertEqual(t.account, special_account)
 
     def test_account_association_is_case_insensitive(self):
-        special_account = Account.objects.create(name="Netflix", sign=Account.DEBE)
+        special_account = Account.objects.create(name="Netflix", sign=Account.EXPENSE)
         AccountAssociation.objects.create(account=special_account, token="netflix")
         rows = [cc_row(1, "2024-01-15", "NETFLIX MONTHLY", local_amount="15.99")]
         upload = self._make_cc_upload(rows)
@@ -544,7 +550,7 @@ class TestProcessUploadResult(BaseServiceTestCase):
         self.assertEqual(t.account, special_account)
 
     def test_no_matching_association_uses_expense_account(self):
-        special_account = Account.objects.create(name="Other", sign=Account.DEBE)
+        special_account = Account.objects.create(name="Other", sign=Account.EXPENSE)
         AccountAssociation.objects.create(account=special_account, token="AMAZON")
         rows = [cc_row(1, "2024-01-15", "WALMART", local_amount="100.00")]
         upload = self._make_cc_upload(rows)
@@ -556,8 +562,8 @@ class TestProcessUploadResult(BaseServiceTestCase):
 
     # --- Currency symbol in amount ---
 
-    def test_savings_account_debit_with_currency_prefix_creates_transaction(self):
-        rows = [sa_row(1, "2024-01-15", "Préstamo", debit_amount="L10,342.64")]
+    def test_savings_account_expense_with_currency_prefix_creates_transaction(self):
+        rows = [sa_row(1, "2024-01-15", "Préstamo", expense_amount="L10,342.64")]
         upload = self._make_sa_upload(rows)
 
         process_upload_result(upload)
@@ -567,8 +573,8 @@ class TestProcessUploadResult(BaseServiceTestCase):
         self.assertEqual(float(t.amount), 10342.64)
         self.assertEqual(t.account, self.expense_account)
 
-    def test_savings_account_credit_with_currency_prefix_creates_transaction(self):
-        rows = [sa_row(1, "2024-01-15", "Intereses", credit_amount="L17.23")]
+    def test_savings_account_income_with_currency_prefix_creates_transaction(self):
+        rows = [sa_row(1, "2024-01-15", "Intereses", income_amount="L17.23")]
         upload = self._make_sa_upload(rows)
 
         process_upload_result(upload)
