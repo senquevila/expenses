@@ -230,6 +230,10 @@ export function Dashboard() {
         </div>
       </div>
 
+      <div className="mb-6">
+        <BudgetCard periodId={period.id} />
+      </div>
+
       {!metrics.total_expenses && !metrics.total_income ? (
         <p className="text-zinc-500 text-sm">
           No data available for this period.
@@ -258,8 +262,6 @@ export function Dashboard() {
             />
             <SavingsCard rate={metrics.savings_rate} />
           </div>
-
-          <BudgetCard periodId={period.id} />
 
           {/* Row 2: Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
