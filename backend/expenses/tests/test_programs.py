@@ -1,10 +1,7 @@
-from datetime import date
-
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from expenses.models import Account, Currency, Period, Transaction
 from expenses.utils.tools import parse_exchange
 
 
@@ -17,24 +14,14 @@ class TestPrograms(TestCase):
 
     def test_lists_every_command_with_flags(self):
         programs = {p["name"]: p for p in self.client.get(reverse("api-programs")).json()}
-        for name in ["fetch_dollar_rate", "apply_associations", "remove_invalid_transactions", "refresh_period_total"]:
+        for name in ["fetch_dollar_rate", "apply_associations", "remove_empty_uploads", "refresh_period_total"]:
             self.assertIn(name, programs)
-        self.assertTrue(programs["remove_invalid_transactions"]["destructive"])
+        self.assertTrue(programs["remove_empty_uploads"]["destructive"])
         self.assertFalse(programs["fetch_dollar_rate"]["destructive"])
 
     def test_runs_and_returns_output(self):
-        invalid = Account.objects.create(name="__Invalido__", sign=Account.DEBE)
-        Transaction.objects.create(
-            period=Period.objects.create(month=1, year=2026),
-            account=invalid,
-            currency=Currency.objects.get(alpha3="HNL"),
-            amount=10,
-            description="x",
-            payment_date=date(2026, 1, 1),
-        )
-        response = self.run_program("remove_invalid_transactions")
-        self.assertEqual(response.json()["output"], "Removed 1 invalid transactions")
-        self.assertFalse(Transaction.objects.exists())
+        response = self.run_program("remove_empty_uploads")
+        self.assertEqual(response.json()["output"], "Removed 0 uploads")
 
     @override_settings(SCRAPING_URL="http://127.0.0.1:9/unreachable")
     def test_failure_is_reported(self):

@@ -6,6 +6,7 @@ export const CreateAccountRequestSchema = z.object({
   name: z.string().min(1, "Name is required"),
   sign: z.number(),
   account_type: z.enum(["FIX", "VAR"]),
+  is_valid: z.boolean(),
   parent: z.number().int().positive().nullable(),
 });
 
@@ -24,6 +25,7 @@ export const AccountSchema = z.object({
   name: z.string(),
   sign: z.number(),
   account_type: z.string(),
+  is_valid: z.boolean(),
   parent: z
     .union([
       AccountParentSchema,

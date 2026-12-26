@@ -55,6 +55,8 @@ class CurrencyConvertAdmin(admin.ModelAdmin):
 
 @admin.register(Account)
 class AccountAdmin(admin.ModelAdmin):
+    list_display = ("name", "account_type", "sign", "is_valid")
+    list_filter = ("is_valid",)
     ordering = ["name", "account_type"]
 
 

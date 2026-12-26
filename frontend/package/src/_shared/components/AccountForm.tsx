@@ -31,12 +31,14 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           name: account.name,
           sign: account.sign,
           account_type: account.account_type as (typeof ACCOUNT_TYPES)[number],
+          is_valid: account.is_valid,
           parent: account.parent?.id ?? null,
         }
       : {
           name: "",
           sign: 1,
           account_type: "FIX",
+          is_valid: true,
           parent: null,
         },
   });
@@ -133,6 +135,10 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           ))}
         </select>
       </div>
+      <label className="flex items-center gap-2 text-sm text-zinc-700">
+        <input type="checkbox" {...register("is_valid")} />
+        Valid (counts in totals)
+      </label>
       <div className="flex gap-2 pt-2">
         <button
           type="submit"

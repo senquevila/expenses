@@ -195,10 +195,6 @@ const programTexts: Record<Lang, Record<string, [string, string]>> = {
       "Remove empty uploads",
       "Delete uploads that have no transactions.",
     ],
-    remove_invalid_transactions: [
-      "Remove invalid transactions",
-      "Delete every transaction in the invalid account.",
-    ],
   },
   es: {
     apply_associations: [
@@ -232,10 +228,6 @@ const programTexts: Record<Lang, Record<string, [string, string]>> = {
     remove_empty_uploads: [
       "Eliminar cargas vacías",
       "Borra las cargas que no tienen transacciones.",
-    ],
-    remove_invalid_transactions: [
-      "Eliminar transacciones inválidas",
-      "Borra todas las transacciones de la cuenta inválida.",
     ],
   },
 };

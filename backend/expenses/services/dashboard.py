@@ -139,7 +139,7 @@ def upload_gaps(year: int, today: date, include_current_month: bool = False) -> 
     )
     for identifier, start, end, upload_type in uploads:
         if upload_type == Upload.UploadType.SAVINGS_ACCOUNT and identifier not in credit_card_ids:
-            # Statement dates come from its transactions (invalid ones get deleted): cover the whole month(s).
+            # Statement dates come from its transactions (some may be left out): cover the whole month(s).
             start = start.replace(day=1)
             end = end.replace(day=calendar.monthrange(end.year, end.month)[1])
         end = min(end, today)

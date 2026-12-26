@@ -78,6 +78,8 @@ class Account(models.Model):
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE)
     sign = models.IntegerField(_("Signo"), choices=SIGN_TYPE)
     account_type = models.CharField(_("Tipo de cuenta"), max_length=5, choices=ACCOUNT_TYPE, default=VARIABLE)
+    # False: transactions kept but left out of totals, dashboard and listing (card payments, own transfers).
+    is_valid = models.BooleanField(_("Válida"), default=True)
 
     class Meta:
         verbose_name = _("Cuenta")
@@ -224,7 +226,7 @@ class UploadTemplate(CreationModificationDateMixin):
 
 class TransactionQuerySet(models.QuerySet):
     def valid(self):
-        return self.exclude(account__name=settings.INVALID_ACCOUNT)
+        return self.filter(account__is_valid=True)
 
 
 class Transaction(Accountable):
