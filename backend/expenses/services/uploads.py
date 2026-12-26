@@ -26,11 +26,6 @@ def process_upload_result(upload: Upload):
         _fail(upload, "No result data to process")
         return
 
-    upload_type = upload.upload_type
-    if not upload_type:
-        _fail(upload, "upload_type is not set")
-        return
-
     defaults = _get_defaults()
     associations = list(AccountAssociation.objects.only("token", "account").select_related("account"))
     fails = []

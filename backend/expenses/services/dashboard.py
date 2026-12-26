@@ -132,10 +132,10 @@ def upload_gaps(year: int, today: date, include_current_month: bool = False) -> 
         start_date__year__lte=year,
         end_date__year__gte=year,
         start_date__lte=today,
-    ).values_list("identifier", "start_date", "end_date", "upload_type")
+    ).values_list("identifier", "start_date", "end_date", "template__upload_type")
     # Some credit card files get detected as savings: one CREDIT_CARD upload marks the whole identifier.
     credit_card_ids = set(
-        Upload.objects.filter(upload_type=Upload.UploadType.CREDIT_CARD).values_list("identifier", flat=True)
+        Upload.objects.filter(template__upload_type=Upload.UploadType.CREDIT_CARD).values_list("identifier", flat=True)
     )
     for identifier, start, end, upload_type in uploads:
         if upload_type == Upload.UploadType.SAVINGS_ACCOUNT and identifier not in credit_card_ids:

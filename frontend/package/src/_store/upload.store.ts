@@ -2,7 +2,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import { ZodError } from "zod";
 import { create } from "zustand";
-import type { CreateUploadRequest, Upload } from "@/_models/upload.model";
+import type { Upload } from "@/_models/upload.model";
 import { uploadService } from "@/_services/upload.service";
 
 function getUploadErrorMessage(
@@ -46,7 +46,6 @@ interface UploadState {
 
   fetchPage: (page?: number) => Promise<void>;
   setFilters: (filters: UploadFilters) => Promise<void>;
-  add: (data: CreateUploadRequest) => Promise<void>;
   remove: (id: number) => Promise<void>;
 }
 
@@ -82,23 +81,6 @@ export const useUploadStore = create<UploadState>((set, get) => ({
   setFilters: async (filters) => {
     set({ filters });
     await get().fetchPage(1);
-  },
-
-  add: async (data) => {
-    set({ loading: true });
-    try {
-      const newUpload = await uploadService.create(data);
-      set((state) => ({
-        uploads: [newUpload, ...state.uploads],
-        count: state.count + 1,
-        totalPages: Math.ceil((state.count + 1) / state.pageSize) || 1,
-      }));
-      toast.success("Upload created");
-    } catch (e) {
-      toast.error(getUploadErrorMessage(e));
-    } finally {
-      set({ loading: false });
-    }
   },
 
   remove: async (id) => {

@@ -176,7 +176,6 @@ class UploadStep1InputSerializer(serializers.Serializer):
 
 class UploadStep2Serializer(serializers.Serializer):
     result = serializers.JSONField()
-    upload_type = serializers.ChoiceField(choices=Upload.UploadType.choices)
     template = serializers.PrimaryKeyRelatedField(
         queryset=UploadTemplate.objects.all(), required=False, allow_null=True
     )

@@ -32,7 +32,7 @@ class UploadViewSet(viewsets.ModelViewSet):
         if identifier:
             qs = qs.filter(identifier=identifier)
         if upload_type:
-            qs = qs.filter(upload_type__iexact=upload_type)
+            qs = qs.filter(template__upload_type__iexact=upload_type)
         return qs
 
     def get_serializer_class(self):
@@ -63,10 +63,9 @@ class UploadViewSet(viewsets.ModelViewSet):
         input_serializer = UploadStep2Serializer(data=request.data)
         input_serializer.is_valid(raise_exception=True)
         upload.result = input_serializer.validated_data["result"]
-        upload.upload_type = input_serializer.validated_data["upload_type"]
         upload.template = input_serializer.validated_data.get("template")
         upload.upload_status = Upload.UploadStatus.PROCESSING
-        upload.save(update_fields=["result", "upload_type", "template", "upload_status"])
+        upload.save(update_fields=["result", "template", "upload_status"])
         process_upload_result(upload)
         output_serializer = self.get_serializer(upload)
         return Response(output_serializer.data, status=status.HTTP_200_OK)

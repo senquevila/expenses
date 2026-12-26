@@ -130,9 +130,6 @@ class Upload(CreationModificationDateMixin):
     start_date = models.DateField(_("Fecha de inicio"), default=timezone.now, blank=True, null=True)
     end_date = models.DateField(_("Fecha de fin"), default=timezone.now, blank=True, null=True)
     fails = models.JSONField(_("Errores"), blank=True, null=True)
-    upload_type = models.CharField(
-        _("Tipo de subida"), max_length=50, choices=UploadType.choices, blank=True, null=True
-    )
     upload_status = models.CharField(
         _("Estado de la subida"),
         max_length=20,

@@ -199,12 +199,7 @@ export default function UploadForm({ onCancel }: UploadFormProps) {
           })),
         };
       });
-      await uploadService.step2(
-        uploadResult.id,
-        result,
-        columnMap.uploadType,
-        templateId,
-      );
+      await uploadService.step2(uploadResult.id, result, templateId);
       savePrefs({
         rowStart,
         rowEnd,

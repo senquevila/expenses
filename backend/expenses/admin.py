@@ -144,7 +144,7 @@ class AccountAssociationAdmin(admin.ModelAdmin):
 class UploadAdmin(admin.ModelAdmin):
     list_display = ("file", "identifier", "template", "start_date", "end_date")
     search_fields = ("file", "identifier")
-    list_filter = ("identifier", "upload_type", "upload_status")
+    list_filter = ("identifier", "template__upload_type", "upload_status")
     ordering = ("-created",)
 
 

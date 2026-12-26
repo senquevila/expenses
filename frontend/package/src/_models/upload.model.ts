@@ -4,12 +4,10 @@ export const UPLOAD_TYPES = [
   {
     value: "credit_card",
     label: "Credit card",
-    color: "bg-purple-100 text-purple-800",
   },
   {
     value: "savings_account",
     label: "Savings account",
-    color: "bg-teal-100 text-teal-800",
   },
 ] as const;
 
@@ -22,20 +20,8 @@ export const UploadSchema = z.object({
   start_date: z.string().nullable(),
   end_date: z.string().nullable(),
   fails: z.unknown().nullable(),
-  upload_type: z.string().nullable(),
   upload_status: z.string(),
   identifier: z.string().nullable().optional(),
-});
-
-export const CreateUploadRequestSchema = z.object({
-  file: z.custom<File>((v) => v instanceof File, {
-    message: "File is required",
-  }),
-  upload_type: z.enum(["credit_card", "savings_account"]),
-  row_start: z.number().int().nonnegative().optional(),
-  row_end: z.number().int().nonnegative().optional(),
-  start_date: z.string().optional(),
-  end_date: z.string().optional(),
 });
 
 export const Step1UploadSchema = z.object({
@@ -68,7 +54,6 @@ export type UploadTemplate = z.infer<typeof UploadTemplateSchema>;
 export type UploadTemplateRequest = Omit<UploadTemplate, "id">;
 export type Upload = z.infer<typeof UploadSchema>;
 export type Step1Upload = z.infer<typeof Step1UploadSchema>;
-export type CreateUploadRequest = z.infer<typeof CreateUploadRequestSchema>;
 
 export const UploadGapsSchema = z.array(
   z.object({

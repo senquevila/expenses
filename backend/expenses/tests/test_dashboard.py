@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.test import TestCase
 from django.urls import reverse
 
-from expenses.models import Account, Currency, Period, Transaction, Upload
+from expenses.models import Account, Currency, Period, Transaction, Upload, UploadTemplate
 from expenses.services.dashboard import period_dashboard, upload_gaps
 from expenses.tests import AuthTestCase
 
@@ -91,26 +91,28 @@ class TestUploadGaps(TestCase):
         self.assertEqual(upload_gaps(2026, date(2026, 4, 25), True), [{"identifier": "card", "gaps": [gap]}])
 
     def test_savings_account_upload_covers_whole_month(self):
-        savings = Upload.UploadType.SAVINGS_ACCOUNT
+        savings = UploadTemplate.objects.create(name="Bank", upload_type=Upload.UploadType.SAVINGS_ACCOUNT)
         Upload.objects.create(
-            identifier="savings", upload_type=savings, start_date=date(2026, 1, 30), end_date=date(2026, 1, 30)
+            identifier="savings", template=savings, start_date=date(2026, 1, 30), end_date=date(2026, 1, 30)
         )
         Upload.objects.create(
-            identifier="savings", upload_type=savings, start_date=date(2026, 2, 27), end_date=date(2026, 2, 27)
+            identifier="savings", template=savings, start_date=date(2026, 2, 27), end_date=date(2026, 2, 27)
         )
 
         self.assertEqual(upload_gaps(2026, date(2026, 3, 10)), [])
 
     def test_savings_upload_of_a_credit_card_identifier_is_not_expanded(self):
+        card = UploadTemplate.objects.create(name="Card", upload_type=Upload.UploadType.CREDIT_CARD)
+        savings = UploadTemplate.objects.create(name="Bank", upload_type=Upload.UploadType.SAVINGS_ACCOUNT)
         Upload.objects.create(
             identifier="card",
-            upload_type=Upload.UploadType.CREDIT_CARD,
+            template=card,
             start_date=date(2026, 1, 1),
             end_date=date(2026, 1, 31),
         )
         Upload.objects.create(
             identifier="card",
-            upload_type=Upload.UploadType.SAVINGS_ACCOUNT,
+            template=savings,
             start_date=date(2026, 2, 20),
             end_date=date(2026, 2, 28),
         )

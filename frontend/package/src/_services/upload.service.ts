@@ -1,6 +1,5 @@
 import apiClient from "@/_libs/api/client";
 import {
-  type CreateUploadRequest,
   type Step1Upload,
   Step1UploadSchema,
   type Upload,
@@ -34,21 +33,6 @@ export const uploadService = {
       previous: raw.previous ?? null,
       results: raw.results ?? [],
     };
-  },
-
-  async create(data: CreateUploadRequest): Promise<Upload> {
-    const formData = new FormData();
-    formData.append("file", data.file);
-    formData.append("upload_type", data.upload_type);
-    if (data.row_start) formData.append("row_start", String(data.row_start));
-    if (data.row_end) formData.append("row_end", String(data.row_end));
-    if (data.start_date) formData.append("start_date", data.start_date);
-    if (data.end_date) formData.append("end_date", data.end_date);
-
-    const response = await apiClient.post("uploads/", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-    });
-    return UploadSchema.parse(response.data);
   },
 
   async getById(id: number): Promise<Upload> {
@@ -102,12 +86,10 @@ export const uploadService = {
   async step2(
     id: number,
     result: unknown,
-    uploadType: string,
     templateId: number | null = null,
   ): Promise<Upload> {
     const response = await apiClient.post(`uploads/${id}/step2/`, {
       result,
-      upload_type: uploadType.toUpperCase(),
       template: templateId,
       start_date: null,
       end_date: null,

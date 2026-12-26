@@ -302,7 +302,7 @@ class TestParseRow(BaseServiceTestCase):
 
 class TestUpdateIntervalDates(BaseServiceTestCase):
     def test_sets_min_and_max_dates_from_rows(self):
-        upload = Upload.objects.create(upload_type=Upload.UploadType.CREDIT_CARD)
+        upload = Upload.objects.create()
         rows = [
             cc_row(1, "2024-01-20", "STORE B", local_amount="200.00"),
             cc_row(2, "2024-01-05", "STORE A", local_amount="100.00"),
@@ -315,7 +315,7 @@ class TestUpdateIntervalDates(BaseServiceTestCase):
         self.assertEqual(upload.end_date, date(2024, 1, 20))
 
     def test_skips_rows_with_invalid_dates(self):
-        upload = Upload.objects.create(upload_type=Upload.UploadType.CREDIT_CARD)
+        upload = Upload.objects.create()
         rows = [
             cc_row(1, "2024-01-15", "VALID", local_amount="100.00"),
             cc_row(2, "not-a-date", "INVALID", local_amount="50.00"),
@@ -329,7 +329,7 @@ class TestUpdateIntervalDates(BaseServiceTestCase):
 
     def test_no_update_when_all_dates_invalid(self):
         sentinel = date(2023, 6, 1)
-        upload = Upload.objects.create(upload_type=Upload.UploadType.CREDIT_CARD, start_date=sentinel)
+        upload = Upload.objects.create(start_date=sentinel)
         rows = [cc_row(1, "bad-date", "X", local_amount="100.00")]
 
         _update_interval_dates(upload, rows)
@@ -344,33 +344,26 @@ class TestUpdateIntervalDates(BaseServiceTestCase):
 
 
 class TestProcessUploadResult(BaseServiceTestCase):
-    def _make_cc_upload(self, rows, upload_type=Upload.UploadType.CREDIT_CARD):
-        return Upload.objects.create(result=rows, upload_type=upload_type)
+    def _make_cc_upload(self, rows):
+        return Upload.objects.create(result=rows)
 
-    def _make_sa_upload(self, rows, upload_type=Upload.UploadType.SAVINGS_ACCOUNT):
-        return Upload.objects.create(result=rows, upload_type=upload_type)
+    def _make_sa_upload(self, rows):
+        return Upload.objects.create(result=rows)
 
     # --- Early failure paths ---
 
     def test_fails_when_result_is_none(self):
-        upload = Upload.objects.create(result=None, upload_type=Upload.UploadType.CREDIT_CARD)
+        upload = Upload.objects.create(result=None)
         process_upload_result(upload)
         upload.refresh_from_db()
         self.assertEqual(upload.upload_status, Upload.UploadStatus.FAILED)
         self.assertEqual(upload.fails[0]["error"], "No result data to process")
 
     def test_fails_when_result_is_empty_list(self):
-        upload = Upload.objects.create(result=[], upload_type=Upload.UploadType.CREDIT_CARD)
+        upload = Upload.objects.create(result=[])
         process_upload_result(upload)
         upload.refresh_from_db()
         self.assertEqual(upload.upload_status, Upload.UploadStatus.FAILED)
-
-    def test_fails_when_upload_type_not_set(self):
-        upload = Upload.objects.create(result=[cc_row(1, "2024-01-15", "X", local_amount="100.00")], upload_type=None)
-        process_upload_result(upload)
-        upload.refresh_from_db()
-        self.assertEqual(upload.upload_status, Upload.UploadStatus.FAILED)
-        self.assertEqual(upload.fails[0]["error"], "upload_type is not set")
 
     # --- Successful credit card processing ---
 
