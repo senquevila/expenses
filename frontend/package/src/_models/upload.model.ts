@@ -13,8 +13,6 @@ export const UPLOAD_TYPES = [
   },
 ] as const;
 
-export type UploadTypeValue = (typeof UPLOAD_TYPES)[number]["value"];
-
 export const UploadSchema = z.object({
   id: z.number().int().positive(),
   created: z.string(),
@@ -27,13 +25,6 @@ export const UploadSchema = z.object({
   upload_type: z.string().nullable(),
   upload_status: z.string(),
   identifier: z.string().nullable().optional(),
-});
-
-export const UploadsResponseSchema = z.object({
-  count: z.number(),
-  next: z.string().nullable(),
-  previous: z.string().nullable(),
-  results: z.array(UploadSchema),
 });
 
 export const CreateUploadRequestSchema = z.object({

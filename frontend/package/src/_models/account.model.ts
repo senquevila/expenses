@@ -46,7 +46,6 @@ export const AccountsResponseSchema = z.object({
 });
 
 // Types
-export type AccountParent = z.infer<typeof AccountParentSchema>;
 export type Account = z.infer<typeof AccountSchema>;
 export type CreateAccountRequest = z.infer<typeof CreateAccountRequestSchema>;
 export type UpdateAccountRequest = z.infer<typeof UpdateAccountRequestSchema>;

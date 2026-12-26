@@ -56,17 +56,6 @@ class AccountTransferSerializer(serializers.Serializer):
         return data
 
 
-# Keep backward-compatible alias
-AccountSerializer = AccountWriteSerializer
-
-
-class AccountAssociationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = AccountAssociation
-        fields = "__all__"
-        ordering = ["account__name"]
-
-
 class AccountAssociationReadSerializer(serializers.ModelSerializer):
     account = AccountReadSerializer(read_only=True)
 

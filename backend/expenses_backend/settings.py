@@ -42,7 +42,6 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
-    "django.contrib.humanize",
     "expenses",
     "budgets",
     "rest_framework",
@@ -164,7 +163,6 @@ DATE_FORMAT = "Y-m-d"
 DEFAULT_CURRENCY = "HNL"
 DEFAULT_EXPENSE_ACCOUNT = "__Gasto__"
 DEFAULT_INCOME_ACCOUNT = "__Ingreso__"
-DEFAULT_DATE_FORMAT = "%d/%m/%y"
 CURRENCY_CONVERT_DAYS_RANGE = 90
 
 INTERNAL_IPS = [

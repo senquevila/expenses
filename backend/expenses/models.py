@@ -107,31 +107,10 @@ class Accountable(CreationModificationDateMixin):
     def amount_str(self):
         return f"{self.currency.alpha3} {self.amount}"
 
-    @property
-    def get_signed_value(self) -> float:
-        return self.amount * self.account.sign
-
 
 def expense_upload_path(instance, filename):
     now = timezone.now()
     return f"expenses/{now.strftime('%Y/%m')}/{filename}"
-
-
-def upload_dimension_default():
-    return {
-        "rows": 0,
-        "cols": 0,
-    }
-
-
-def upload_parameters_default():
-    return {
-        "rows": {
-            "start": 0,
-            "end": 0,
-        },
-        "cols": [],
-    }
 
 
 class Upload(CreationModificationDateMixin):
@@ -360,29 +339,6 @@ class Loan(models.Model):
         )
         exchange = currency_convert.exchange if currency_convert else Decimal(1)
         return self.monthly_payment * exchange
-
-    @staticmethod
-    def get_future_payments(date_after):
-        if date_after is None:
-            return 0
-
-        active_loans = Loan.objects.filter(is_active=True)
-        total_payment = Decimal(0)
-        for loan in active_loans:
-            if loan.end_date < date_after:
-                continue
-
-            currency_convert = (
-                CurrencyConvert.objects.filter(
-                    currency=loan.currency,
-                )
-                .order_by("-date")
-                .only("exchange")
-                .first()
-            )
-            exchange = currency_convert.exchange if currency_convert else Decimal(1)
-            total_payment += loan.monthly_payment * exchange
-        return total_payment
 
 
 class Subscription(models.Model):
