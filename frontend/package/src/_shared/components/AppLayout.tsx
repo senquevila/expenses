@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  ArrowLeft,
   ArrowLeftRight,
   Calendar,
   CreditCard,
   LayoutDashboard,
   Link2,
   LogOut,
+  PiggyBank,
   Play,
   RotateCcw,
   Settings as SettingsIcon,
@@ -61,7 +63,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     router.replace("/login/");
   };
 
-  const navItems = [
+  // Budgets is its own section: own menu, and a link back to Expenses
+  const inBudgets = pathname?.startsWith("/budgets") ?? false;
+  const budgetsNav = [
+    { path: "/budgets", label: t("nav.budgets"), icon: PiggyBank },
+  ];
+  const sectionSwitch = inBudgets
+    ? { path: "/", label: t("nav.backToExpenses"), icon: ArrowLeft }
+    : { path: "/budgets", label: t("nav.budgetsApp"), icon: PiggyBank };
+  const expensesNav = [
     { path: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
     { path: "/periods", label: t("nav.periods"), icon: Calendar },
     { path: "/accounts", label: t("nav.accounts"), icon: Wallet },
@@ -77,6 +87,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { path: "/programs", label: t("nav.programs"), icon: Play },
     { path: "/settings", label: t("nav.settings"), icon: SettingsIcon },
   ];
+  const navItems = inBudgets ? budgetsNav : expensesNav;
+  const SwitchIcon = sectionSwitch.icon;
 
   const isActive = (path: string) => {
     if (path === "/") {
@@ -94,9 +106,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Side Navigation */}
       <aside className="theme-fixed w-64 bg-zinc-900 text-white flex flex-col">
         <div className="p-6 border-b border-zinc-800">
-          <h1 className="text-xl font-semibold">Expenses</h1>
+          <h1 className="text-xl font-semibold">
+            {inBudgets ? t("nav.budgetsApp") : "Expenses"}
+          </h1>
         </div>
-        <nav className="flex-1 p-4">
+        <nav className="flex-1 min-h-0 overflow-y-auto p-4">
           <ul className="space-y-2">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -120,6 +134,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             })}
           </ul>
         </nav>
+        <Link
+          href={sectionSwitch.path}
+          className="mx-4 mt-4 flex items-center gap-3 px-4 py-3 rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800/50 hover:text-white"
+        >
+          <SwitchIcon className="size-5" />
+          <span>{sectionSwitch.label}</span>
+        </Link>
         <button
           type="button"
           onClick={logout}

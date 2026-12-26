@@ -6,9 +6,11 @@ from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
 # Model Imports
+from budgets.api import BudgetViewSet
 from expenses import api as api_views
 
 router = DefaultRouter()
+router.register(r"budgets", BudgetViewSet, basename="api-budgets")
 router.register(r"accounts", api_views.AccountViewSet, basename="api-accounts")
 router.register(r"currencies", api_views.CurrencyViewSet, basename="api-currencies")
 router.register(r"currency_converts", api_views.CurrencyConvertViewSet, basename="api-currency_converts")

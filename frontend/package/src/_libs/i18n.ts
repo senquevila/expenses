@@ -3,6 +3,9 @@ import { type Lang, usePrefsStore } from "@/_store/prefs.store";
 const en = {
   "nav.dashboard": "Dashboard",
   "nav.periods": "Periods",
+  "nav.budgets": "Budget",
+  "nav.budgetsApp": "Budgets",
+  "nav.backToExpenses": "Back to Expenses",
   "nav.accounts": "Accounts",
   "nav.transactions": "Transactions",
   "nav.uploads": "Uploads",
@@ -79,6 +82,9 @@ type Key = keyof typeof en;
 const es: Record<Key, string> = {
   "nav.dashboard": "Inicio",
   "nav.periods": "Periodos",
+  "nav.budgets": "Presupuesto",
+  "nav.budgetsApp": "Presupuestos",
+  "nav.backToExpenses": "Volver a Gastos",
   "nav.accounts": "Cuentas",
   "nav.transactions": "Transacciones",
   "nav.uploads": "Cargas",
