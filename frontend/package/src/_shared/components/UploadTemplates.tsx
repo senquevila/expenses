@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, Pencil, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { parseApiError } from "@/_libs/api/error";
@@ -59,6 +59,16 @@ export default function UploadTemplates() {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function duplicate({ id: _, ...t }: UploadTemplate) {
+    try {
+      await uploadService.saveTemplate({ ...t, name: `${t.name} (copia)` });
+      toast.success("Template duplicated");
+      load();
+    } catch (e) {
+      toast.error(parseApiError(e) ?? "Failed to duplicate template");
+    }
+  }
 
   return (
     <div className="p-8">
@@ -141,7 +151,15 @@ export default function UploadTemplates() {
                         {t.active ? "Active" : "Inactive"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => duplicate(t)}
+                        className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+                        aria-label="Duplicate template"
+                      >
+                        <Copy className="size-4 text-zinc-500" />
+                      </button>
                       <button
                         type="button"
                         onClick={() => setEditing(t)}
