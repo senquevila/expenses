@@ -1,10 +1,11 @@
+from datetime import date
 from decimal import Decimal
 
 from django.test import TestCase
 from django.urls import reverse
 
-from budgets.models import Budget
-from budgets.services import generate_budget, suggest_amounts
+from budgets.models import Budget, BudgetAssignment
+from budgets.services import budget_status, generate_budget, suggest_amounts
 from expenses.models import Account, Currency, Period, Transaction
 from expenses.tests import AuthTestCase
 
@@ -73,3 +74,47 @@ class TestGenerateEndpoint(AuthTestCase, BudgetFixture):
     def test_unknown_period_is_rejected(self):
         response = self.client.post(reverse("api-budgets-generate"), {"period": 0})
         self.assertEqual(response.status_code, 400)
+
+    def test_status_endpoint(self):
+        self.spend(self.nov, self.food, "200")
+        budget = generate_budget(self.target)
+        response = self.client.get(reverse("api-budgets-status", kwargs={"pk": budget.pk}))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["currency"], "HNL")
+        self.assertEqual(response.data["budget"], Decimal("200.00"))
+
+
+class TestBudgetStatus(BudgetFixture):
+    def setUp(self):
+        self.budget = Budget.objects.create(period=self.target)  # Jan 2027, 31 days
+        BudgetAssignment.objects.create(budget=self.budget, account=self.food, amount=Decimal("310"))
+        BudgetAssignment.objects.create(budget=self.budget, account=self.salary, amount=Decimal("0"))
+
+    def by_name(self, data):
+        return {a["account_name"]: a for a in data["accounts"]}
+
+    def test_projects_at_current_pace(self):
+        self.spend(self.target, self.food, "100")  # 100 in 10 days -> 310 by day 31
+        food = self.by_name(budget_status(self.budget, date(2027, 1, 10)))["Food"]
+        self.assertEqual((food["spent"], food["projected"]), (Decimal("100"), Decimal("310.00")))
+        self.assertAlmostEqual(food["percentage"], 32.258, places=2)
+        self.assertFalse(food["over_budget"])
+
+        self.spend(self.target, self.food, "1")
+        self.assertTrue(self.by_name(budget_status(self.budget, date(2027, 1, 10)))["Food"]["over_budget"])
+
+    def test_unbudgeted_spend_is_over_budget(self):
+        self.spend(self.target, self.fuel, "20")
+        self.spend(self.target, self.card_payment, "500")  # invalid account: ignored
+        data = budget_status(self.budget, date(2027, 1, 31))
+        fuel = self.by_name(data)["Fuel"]
+        self.assertEqual((fuel["budget"], fuel["percentage"], fuel["over_budget"]), (0, None, True))
+        self.assertNotIn("Card payment", self.by_name(data))
+        self.assertEqual((data["budget"], data["spent"]), (Decimal("310"), Decimal("20")))
+
+    def test_past_and_future_periods(self):
+        self.spend(self.target, self.food, "50")
+        past = budget_status(self.budget, date(2027, 3, 1))
+        self.assertEqual((past["days_elapsed"], past["projected"]), (31, Decimal("50.00")))
+        future = budget_status(self.budget, date(2026, 12, 15))
+        self.assertEqual((future["days_elapsed"], future["projected"]), (0, Decimal("50")))

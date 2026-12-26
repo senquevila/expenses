@@ -1,10 +1,11 @@
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from budgets.models import Budget, BudgetAssignment
-from budgets.services import generate_budget
+from budgets.services import budget_status, generate_budget
 from expenses.models import Period
 
 
@@ -46,3 +47,10 @@ class BudgetViewSet(viewsets.ReadOnlyModelViewSet):
         params.is_valid(raise_exception=True)
         budget = generate_budget(params.validated_data["period"])
         return Response(self.get_serializer(self.get_queryset().get(pk=budget.pk)).data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["get"], url_path="status", url_name="status")
+    def status_view(self, request, pk=None):
+        """Budget vs actual per account, projection to month end. URL: GET /budgets/{id}/status/"""
+        data = budget_status(self.get_object(), timezone.localdate())
+        data["currency"] = settings.DEFAULT_CURRENCY
+        return Response(data, status=status.HTTP_200_OK)
