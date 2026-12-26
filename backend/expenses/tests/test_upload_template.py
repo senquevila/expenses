@@ -1,4 +1,8 @@
+import tempfile
+
 from django.core.exceptions import ValidationError
+from django.core.files.base import ContentFile
+from django.test import override_settings
 
 from expenses.models import Upload, UploadTemplate
 from expenses.tests import AuthTestCase
@@ -67,3 +71,13 @@ class UploadTemplateCleanTest(AuthTestCase):
         }
         response = self.client.post("/api/expenses/upload_templates/", data, content_type="application/json")
         self.assertEqual(response.status_code, 201)
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class UploadFileEndpointTest(AuthTestCase):
+    def test_returns_original_csv(self):
+        upload = Upload.objects.create(identifier="BAC")
+        upload.file.save("statement.csv", ContentFile(b"a,b\n1,2\n"))
+        response = self.client.get(f"/api/expenses/uploads/{upload.id}/file/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(b"".join(response.streaming_content), b"a,b\n1,2\n")

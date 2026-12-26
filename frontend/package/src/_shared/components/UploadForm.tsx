@@ -2,7 +2,11 @@
 
 import Papa from "papaparse";
 import { useEffect, useState } from "react";
-import type { Step1Upload, UploadTemplate } from "@/_models/upload.model";
+import type {
+  Step1Upload,
+  Upload,
+  UploadTemplate,
+} from "@/_models/upload.model";
 import { uploadService } from "@/_services/upload.service";
 import type { ColumnMap, ColumnMapType } from "./ColumnMapEditor";
 import UploadStepErrors from "./upload/UploadStepErrors";
@@ -63,6 +67,8 @@ type Step = 0 | 1 | 2 | 3 | 4;
 
 interface UploadFormProps {
   onCancel?: () => void;
+  /** PENDING/FAILED upload to process again: skips the file step. */
+  resume?: Upload;
 }
 
 function parseCSV(file: File, encoding = "windows-1252"): Promise<string[][]> {
@@ -76,7 +82,7 @@ function parseCSV(file: File, encoding = "windows-1252"): Promise<string[][]> {
   });
 }
 
-export default function UploadForm({ onCancel }: UploadFormProps) {
+export default function UploadForm({ onCancel, resume }: UploadFormProps) {
   const [step, setStep] = useState<Step>(0);
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
@@ -120,6 +126,28 @@ export default function UploadForm({ onCancel }: UploadFormProps) {
       }
     );
   });
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: load the resumed upload once on mount
+  useEffect(() => {
+    if (!resume) return;
+    setLoading(true);
+    uploadService
+      .getFile(resume)
+      .then(async (f) => {
+        const rows = await parseCSV(f);
+        setFile(f);
+        setIdentifier(resume.identifier ?? "");
+        setUploadResult({ id: resume.id, file: resume.file });
+        setParsedRows(rows);
+        setRowEnd(resolveInitialRowEnd(prefs.rowEnd, rows.length - 1));
+        setStep(1);
+      })
+      .catch((e) => {
+        console.error("Resume failed:", e);
+        setApiError("Could not load the original file for this upload.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   function applyTemplate(t: UploadTemplate) {
     setTemplateId(t.id);

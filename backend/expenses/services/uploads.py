@@ -85,14 +85,10 @@ def process_upload_result(upload: Upload):
         else:
             fails.append({"row_number": row_number, "description": description, "reason": str(serializer.errors)})
 
-    _update_fields = []
-    if fails:
-        upload.fails = fails
-        _update_fields.append("fails")
-
+    # Always overwrite: a reprocessed FAILED upload must not keep its old errors
+    upload.fails = fails or None
     upload.upload_status = Upload.UploadStatus.DONE
-    _update_fields.append("upload_status")
-    upload.save(update_fields=_update_fields)
+    upload.save(update_fields=["fails", "upload_status"])
     _update_interval_dates(upload, rows)
     if created:
         AccountUsage.refresh()

@@ -491,6 +491,17 @@ class TestProcessUploadResult(BaseServiceTestCase):
         self.assertEqual(Transaction.objects.count(), 3)
         self.assertEqual(len(upload2.fails), 3)
 
+    def test_reprocessing_failed_upload_clears_old_fails(self):
+        upload = Upload.objects.create(
+            result=[cc_row(1, "2024-01-15", "WALMART", local_amount="100.00")],
+            upload_status=Upload.UploadStatus.FAILED,
+            fails=[{"error": "old"}],
+        )
+        process_upload_result(upload)
+        upload.refresh_from_db()
+        self.assertEqual(upload.upload_status, Upload.UploadStatus.DONE)
+        self.assertIsNone(upload.fails)
+
     # --- Status transitions ---
 
     def test_upload_status_is_done_after_success(self):

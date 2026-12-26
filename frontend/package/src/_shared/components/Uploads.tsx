@@ -7,6 +7,7 @@ import {
   FileCog,
   List,
   Plus,
+  RotateCcw,
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
@@ -57,6 +58,7 @@ export default function Uploads() {
     setFilters,
   } = useUploadStore();
   const [open, setOpen] = useState(false);
+  const [resumeUpload, setResumeUpload] = useState<Upload | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [selectedUpload, setSelectedUpload] = useState<Upload | null>(null);
   const [identifiers, setIdentifiers] = useState<string[]>([]);
@@ -98,12 +100,16 @@ export default function Uploads() {
             open={open}
             onOpenChange={(o) => {
               setOpen(o);
-              if (!o) fetchPage(page);
+              if (!o) {
+                setResumeUpload(null);
+                fetchPage(page);
+              }
             }}
           >
             <Dialog.Trigger asChild>
               <button
                 type="button"
+                onClick={() => setResumeUpload(null)}
                 className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors"
               >
                 <Plus className="size-5" />
@@ -114,11 +120,16 @@ export default function Uploads() {
               <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
               <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-6xl max-h-[90vh] overflow-y-auto -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
                 <Dialog.Title className="text-xl font-semibold mb-4">
-                  New Upload
+                  {resumeUpload
+                    ? `Process — ${fileName(resumeUpload.file)}`
+                    : "New Upload"}
                 </Dialog.Title>
                 <UploadForm
+                  key={resumeUpload?.id ?? "new"}
+                  resume={resumeUpload ?? undefined}
                   onCancel={() => {
                     setOpen(false);
+                    setResumeUpload(null);
                     fetchPage(page);
                   }}
                 />
@@ -284,6 +295,20 @@ export default function Uploads() {
                           <List className="size-4" />
                         </button>
                       )}
+                      {["PENDING", "FAILED"].includes(upload.upload_status) &&
+                        upload.file && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResumeUpload(upload);
+                              setOpen(true);
+                            }}
+                            className="p-2 text-zinc-400 hover:text-zinc-700 transition-colors rounded"
+                            title="Process upload"
+                          >
+                            <RotateCcw className="size-4" />
+                          </button>
+                        )}
                       <button
                         type="button"
                         onClick={() => setConfirmId(upload.id)}

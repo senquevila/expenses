@@ -1,4 +1,5 @@
 # django imports
+from django.http import FileResponse, Http404
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -69,6 +70,14 @@ class UploadViewSet(viewsets.ModelViewSet):
         process_upload_result(upload)
         output_serializer = self.get_serializer(upload)
         return Response(output_serializer.data, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=["get"], url_path="file")
+    def get_file(self, request, pk=None, *args, **kwargs):
+        """Original CSV, so a PENDING/FAILED upload can be parsed again and resumed at step2."""
+        upload = self.get_object()
+        if not upload.file:
+            raise Http404
+        return FileResponse(upload.file.open("rb"), as_attachment=True, filename=upload.file.name.split("/")[-1])
 
     @action(detail=False, methods=["get"], url_path="identifiers")
     def get_identifiers(self, request, pk=None, *args, **kwargs):

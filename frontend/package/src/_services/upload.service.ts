@@ -97,6 +97,15 @@ export const uploadService = {
     return UploadSchema.parse(response.data);
   },
 
+  /** Original CSV from the server, to resume a PENDING/FAILED upload. */
+  async getFile(upload: Upload): Promise<File> {
+    const response = await apiClient.get(`uploads/${upload.id}/file/`, {
+      responseType: "blob",
+    });
+    const name = upload.file?.split("/").pop() ?? `upload-${upload.id}.csv`;
+    return new File([response.data], name);
+  },
+
   async delete(id: number): Promise<void> {
     await apiClient.delete(`uploads/${id}/`);
   },
