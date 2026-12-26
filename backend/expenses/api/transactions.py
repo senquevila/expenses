@@ -79,6 +79,12 @@ class TransactionViewSet(viewsets.ModelViewSet):
         response.data["total"] = {"value": total or Decimal(0), "currency": settings.DEFAULT_CURRENCY}
         return response
 
+    def create(self, request, *args, **kwargs):
+        # respond with the expanded read shape the frontend parses
+        response = super().create(request, *args, **kwargs)
+        response.data = TransactionReadSerializer(Transaction.objects.get(pk=response.data["id"])).data
+        return response
+
     # ponytail: deletes don't refresh; the refresh_account_usage program catches up
     def perform_create(self, serializer):
         super().perform_create(serializer)

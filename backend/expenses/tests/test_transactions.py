@@ -26,6 +26,21 @@ class TestTransactionListTotal(AuthTestCase):
         filtered = self.client.get(url, {"account": self.food.pk}).data["total"]["value"]
         self.assertEqual(Decimal(str(filtered)), Decimal("150.25"))
 
+    def test_create_returns_expanded_read_shape(self):
+        currency = Currency.objects.get(alpha3="HNL")
+        payload = {
+            "period": self.period.pk,
+            "account": self.food.pk,
+            "currency": currency.pk,
+            "amount": "12.50",
+            "payment_date": "2026-01-15",
+        }
+        data = self.client.post(reverse("api-expenses-list"), payload).data
+        self.assertEqual(data["account"]["id"], self.food.pk)
+        self.assertEqual(data["period"]["id"], self.period.pk)
+        self.assertEqual(Decimal(str(data["amount"]["value"])), Decimal("12.50"))
+        self.assertIn("created", data)
+
     def test_accounts_ranked_by_usage_then_name(self):
         AccountUsage.refresh()
         results = self.client.get(reverse("api-accounts-list")).data["results"]
