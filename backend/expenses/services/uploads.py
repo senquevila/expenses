@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 
 from django.conf import settings
 
@@ -30,6 +31,7 @@ def process_upload_result(upload: Upload):
     associations = list(AccountAssociation.objects.only("token", "account").select_related("account"))
     fails = []
     created = 0
+    seen = Counter()  # identical rows in this file: date+description+amount+currency
 
     for row in rows:
         row_number = row.get("row_number")
@@ -52,7 +54,9 @@ def process_upload_result(upload: Upload):
             fails.append({"row_number": row_number, "description": description, "reason": "Amount is zero or invalid"})
             continue
 
-        identifier = make_transaction_identifier(payment_date, description, amount, currency.alpha3)
+        key = (payment_date, description, f"{abs(amount):.2f}", currency.alpha3)
+        seen[key] += 1
+        identifier = make_transaction_identifier(*key, occurrence=seen[key])
         if Transaction.objects.filter(identifier=identifier).exists():
             fails.append({"row_number": row_number, "description": description, "reason": "Duplicate transaction"})
             continue

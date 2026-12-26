@@ -480,6 +480,17 @@ class TestProcessUploadResult(BaseServiceTestCase):
         upload2.refresh_from_db()
         self.assertEqual(upload2.fails[0]["reason"], "Duplicate transaction")
 
+    def test_identical_rows_in_same_file_are_kept_and_reupload_is_skipped(self):
+        rows = [cc_row(i, "2024-01-15", "REEMBOLSO", local_amount="35.00") for i in (1, 2, 3)]
+        process_upload_result(self._make_cc_upload(rows))
+        self.assertEqual(Transaction.objects.count(), 3)
+
+        upload2 = self._make_cc_upload(rows)
+        process_upload_result(upload2)
+        upload2.refresh_from_db()
+        self.assertEqual(Transaction.objects.count(), 3)
+        self.assertEqual(len(upload2.fails), 3)
+
     # --- Status transitions ---
 
     def test_upload_status_is_done_after_success(self):
