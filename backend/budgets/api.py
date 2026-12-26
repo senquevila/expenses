@@ -1,0 +1,48 @@
+from django.conf import settings
+from rest_framework import serializers, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.response import Response
+
+from budgets.models import Budget, BudgetAssignment
+from budgets.services import generate_budget
+from expenses.models import Period
+
+
+class BudgetAssignmentSerializer(serializers.ModelSerializer):
+    account_name = serializers.CharField(source="account.name", read_only=True)
+
+    class Meta:
+        model = BudgetAssignment
+        fields = ["id", "account", "account_name", "amount"]
+
+
+class BudgetSerializer(serializers.ModelSerializer):
+    assignments = BudgetAssignmentSerializer(source="budgetassignment_set", many=True, read_only=True)
+    total = serializers.SerializerMethodField()
+
+    def get_total(self, obj):
+        return {"value": obj.total, "currency": settings.DEFAULT_CURRENCY}
+
+    class Meta:
+        model = Budget
+        fields = ["id", "period", "is_active", "total", "assignments"]
+
+
+class GenerateBudgetSerializer(serializers.Serializer):
+    period = serializers.PrimaryKeyRelatedField(queryset=Period.objects.filter(active=True))
+
+
+class BudgetViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Budget.objects.select_related("period").prefetch_related("budgetassignment_set__account")
+    serializer_class = BudgetSerializer
+
+    @action(detail=False, methods=["post"], url_path="generate")
+    def generate(self, request):
+        """Create or regenerate a period's budget from the last closed periods.
+
+        URL: POST /budgets/generate/  body: {"period": <id>}
+        """
+        params = GenerateBudgetSerializer(data=request.data)
+        params.is_valid(raise_exception=True)
+        budget = generate_budget(params.validated_data["period"])
+        return Response(self.get_serializer(self.get_queryset().get(pk=budget.pk)).data, status=status.HTTP_200_OK)
