@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeftRight, Pencil, Plus } from "lucide-react";
+import { ArrowLeftRight, CircleDollarSign, Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Account } from "@/_models/account.model";
 import AccountForm from "@/_shared/components/AccountForm";
@@ -137,6 +137,24 @@ export function Accounts() {
                             </p>
                           )}
                           <div className="ml-auto flex items-center gap-1.5">
+                            <CircleDollarSign
+                              className={`size-5 ${
+                                account.is_valid
+                                  ? "text-green-600"
+                                  : "text-zinc-300"
+                              }`}
+                              aria-label={
+                                account.is_valid
+                                  ? "Counts in totals"
+                                  : "Not counted in totals"
+                              }
+                            >
+                              <title>
+                                {account.is_valid
+                                  ? "Counts in totals"
+                                  : "Not counted in totals"}
+                              </title>
+                            </CircleDollarSign>
                             <span
                               className={`text-sm font-bold px-2 py-0.5 rounded-full text-white ${
                                 account.sign < 0 ? "bg-red-500" : "bg-green-500"
