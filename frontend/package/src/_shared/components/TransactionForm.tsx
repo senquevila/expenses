@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
 import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { parseApiError } from "@/_libs/api/error";
 import type { Currency } from "@/_models/currency.model";
@@ -80,6 +80,15 @@ export default function TransactionForm({
   const fetchPeriods = usePeriodStore((s) => s.fetchAll);
   const accounts = useAccountStore((s) => s.accounts);
   const fetchAccounts = useAccountStore((s) => s.fetchAll);
+  // store is alphabetical; unranked (new) accounts keep that order at the end
+  const accountsByUsage = useMemo(
+    () =>
+      [...accounts].sort(
+        (a, b) =>
+          (a.usage_position ?? Infinity) - (b.usage_position ?? Infinity),
+      ),
+    [accounts],
+  );
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [loadingCurrencies, setLoadingCurrencies] = useState(true);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -213,7 +222,7 @@ export default function TransactionForm({
             disabled={accounts.length === 0}
           >
             <option value="">Select account</option>
-            {accounts.map((account) => (
+            {accountsByUsage.map((account) => (
               <option key={account.id} value={account.id}>
                 {account.name}
               </option>

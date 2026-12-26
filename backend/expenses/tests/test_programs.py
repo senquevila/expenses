@@ -14,7 +14,13 @@ class TestPrograms(TestCase):
 
     def test_lists_every_command_with_flags(self):
         programs = {p["name"]: p for p in self.client.get(reverse("api-programs")).json()}
-        for name in ["fetch_dollar_rate", "apply_associations", "remove_empty_uploads", "refresh_period_total"]:
+        for name in [
+            "fetch_dollar_rate",
+            "apply_associations",
+            "remove_empty_uploads",
+            "refresh_period_total",
+            "refresh_account_usage",
+        ]:
             self.assertIn(name, programs)
         self.assertTrue(programs["remove_empty_uploads"]["destructive"])
         self.assertFalse(programs["fetch_dollar_rate"]["destructive"])
@@ -28,6 +34,9 @@ class TestPrograms(TestCase):
         response = self.run_program("fetch_dollar_rate")
         self.assertEqual(response.status_code, 400)
         self.assertIn("Problem capturing exchange", response.json()["detail"])
+
+    def test_refresh_account_usage(self):
+        self.assertEqual(self.run_program("refresh_account_usage").json()["output"], "Account usage refreshed")
 
     def test_unknown_and_builtin_commands_are_rejected(self):
         self.assertEqual(self.run_program("flush").status_code, 404)

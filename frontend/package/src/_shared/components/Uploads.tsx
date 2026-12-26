@@ -141,7 +141,12 @@ export default function Uploads() {
                 <Dialog.Title className="text-xl font-semibold mb-4">
                   New Upload
                 </Dialog.Title>
-                <UploadForm onCancel={() => setOpen(false)} />
+                <UploadForm
+                  onCancel={() => {
+                    setOpen(false);
+                    fetchPage(page);
+                  }}
+                />
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>

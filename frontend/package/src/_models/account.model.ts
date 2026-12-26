@@ -26,6 +26,7 @@ export const AccountSchema = z.object({
   sign: z.number(),
   account_type: z.string(),
   is_valid: z.boolean(),
+  usage_position: z.number().nullish(), // rank by transaction count, then name
   parent: z
     .union([
       AccountParentSchema,

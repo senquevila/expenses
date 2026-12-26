@@ -32,6 +32,7 @@ class AccountFlatSerializer(serializers.ModelSerializer):
 
 class AccountReadSerializer(serializers.ModelSerializer):
     parent = AccountFlatSerializer(read_only=True)
+    usage_position = serializers.IntegerField(read_only=True, default=None)  # null until next usage refresh
 
     class Meta:
         model = Account

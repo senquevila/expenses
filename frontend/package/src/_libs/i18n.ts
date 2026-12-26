@@ -189,6 +189,10 @@ const programTexts: Record<Lang, Record<string, [string, string]>> = {
       "Recalculate identifiers",
       "Recalculate transaction identifiers to a uniform canonical hash.",
     ],
+    refresh_account_usage: [
+      "Refresh account order",
+      "Re-rank accounts by usage (then name) for the transaction form.",
+    ],
     refresh_period_total: [
       "Refresh period totals",
       "Recalculate each period's total from its transactions.",
@@ -222,6 +226,10 @@ const programTexts: Record<Lang, Record<string, [string, string]>> = {
     recalculate_identifiers: [
       "Recalcular identificadores",
       "Recalcula los identificadores de las transacciones con un hash uniforme.",
+    ],
+    refresh_account_usage: [
+      "Actualizar orden de cuentas",
+      "Reordena las cuentas por uso (y luego por nombre) en el formulario de transacciones.",
     ],
     refresh_period_total: [
       "Actualizar totales de periodos",

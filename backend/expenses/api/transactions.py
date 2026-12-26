@@ -9,7 +9,7 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 # models import
-from expenses.models import ProgramTransaction, Transaction
+from expenses.models import AccountUsage, ProgramTransaction, Transaction
 from expenses.serializers import (
     ProgramTransactionReadSerializer,
     ProgramTransactionWriteSerializer,
@@ -78,6 +78,15 @@ class TransactionViewSet(viewsets.ModelViewSet):
         total = self.filter_queryset(self.get_queryset()).aggregate(total=Sum("local_amount"))["total"]
         response.data["total"] = {"value": total or Decimal(0), "currency": settings.DEFAULT_CURRENCY}
         return response
+
+    # ponytail: deletes don't refresh; the refresh_account_usage program catches up
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        AccountUsage.refresh()
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        AccountUsage.refresh()
 
     def destroy(self, request, *args, **kwargs):
         transaction = self.get_object()

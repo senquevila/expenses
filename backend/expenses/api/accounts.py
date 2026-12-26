@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from django.http import JsonResponse
 from rest_framework import viewsets
 from rest_framework.decorators import action
@@ -15,7 +16,7 @@ from expenses.serializers import (
 
 
 class AccountViewSet(viewsets.ModelViewSet):
-    queryset = Account.objects.all()
+    queryset = Account.objects.annotate(usage_position=F("usage__position"))
 
     def get_serializer_class(self):
         if self.action in ("list", "retrieve"):
