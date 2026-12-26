@@ -29,6 +29,7 @@ import type { Period, PeriodDashboard } from "@/_models/period.model";
 import type { UploadGaps } from "@/_models/upload.model";
 import { periodService } from "@/_services/period.service";
 import { uploadService } from "@/_services/upload.service";
+import { BudgetCard } from "@/_shared/components/Budgets";
 import Money from "@/_shared/components/Money";
 import MoneyFlowCard from "@/_shared/components/MoneyFlowCard";
 
@@ -257,6 +258,8 @@ export function Dashboard() {
             />
             <SavingsCard rate={metrics.savings_rate} />
           </div>
+
+          <BudgetCard periodId={period.id} />
 
           {/* Row 2: Charts */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

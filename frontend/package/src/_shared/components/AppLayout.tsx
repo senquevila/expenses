@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  PiggyBank,
   Play,
   RotateCcw,
   Settings as SettingsIcon,
@@ -64,6 +65,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const navItems = [
     { path: "/", label: t("nav.dashboard"), icon: LayoutDashboard },
     { path: "/periods", label: t("nav.periods"), icon: Calendar },
+    { path: "/budgets", label: t("nav.budgets"), icon: PiggyBank },
     { path: "/accounts", label: t("nav.accounts"), icon: Wallet },
     {
       path: "/transactions",

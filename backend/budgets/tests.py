@@ -118,3 +118,30 @@ class TestBudgetStatus(BudgetFixture):
         self.assertEqual((past["days_elapsed"], past["projected"]), (31, Decimal("50.00")))
         future = budget_status(self.budget, date(2026, 12, 15))
         self.assertEqual((future["days_elapsed"], future["projected"]), (0, Decimal("50")))
+
+
+class TestBudgetEndpoints(AuthTestCase, BudgetFixture):
+    def setUp(self):
+        super().setUp()
+        self.budget = Budget.objects.create(period=self.target)
+
+    def set_amount(self, account, amount):
+        url = reverse("api-budgets-set-amount", kwargs={"pk": self.budget.pk})
+        return self.client.post(url, {"account": account.id, "amount": amount})
+
+    def test_set_amount_creates_then_updates(self):
+        self.assertEqual(self.set_amount(self.food, "150.50").status_code, 200)
+        response = self.set_amount(self.food, "90")
+        self.assertEqual(response.data["budget"], Decimal("90.00"))
+        self.assertEqual(self.budget.budgetassignment_set.get().amount, Decimal("90.00"))
+
+    def test_set_amount_rejects_income_invalid_and_negative(self):
+        self.assertEqual(self.set_amount(self.salary, "10").status_code, 400)
+        self.assertEqual(self.set_amount(self.card_payment, "10").status_code, 400)
+        self.assertEqual(self.set_amount(self.food, "-1").status_code, 400)
+
+    def test_filter_by_period(self):
+        response = self.client.get(reverse("api-budgets-list"), {"period": self.target.id})
+        self.assertEqual([b["id"] for b in response.data["results"]], [self.budget.id])
+        response = self.client.get(reverse("api-budgets-list"), {"period": self.nov.id})
+        self.assertEqual(response.data["results"], [])
