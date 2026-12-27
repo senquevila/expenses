@@ -198,11 +198,20 @@ export default function Budgets() {
 
   async function generate() {
     if (periodId === null) return;
+    // periods is sorted newest first, so the ones after the selected period are the previous months
+    const openPrevious = periods
+      .slice(periods.findIndex((p) => p.id === periodId) + 1)
+      .filter((p) => p.active)
+      .slice(0, 3)
+      .filter((p) => !p.closed);
+    const warnings = [
+      openPrevious.length &&
+        `These previous periods are still open and will be skipped: ${openPrevious.map(periodLabel).join(", ")}.`,
+      budget && "Regenerating replaces every amount with the suggestion.",
+    ].filter(Boolean);
     if (
-      budget &&
-      !window.confirm(
-        "Regenerating replaces every amount with the suggestion. Continue?",
-      )
+      warnings.length &&
+      !window.confirm(`${warnings.join("\n\n")}\n\nContinue?`)
     )
       return;
     setGenerating(true);
