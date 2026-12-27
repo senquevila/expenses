@@ -10,6 +10,7 @@ from expenses.models import (
     Loan,
     Period,
     ProgramTransaction,
+    SavingsAccount,
     Subscription,
     Transaction,
     Upload,
@@ -267,3 +268,20 @@ class ProgramTransactionWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProgramTransaction
         fields = "__all__"
+
+
+class SavingsAccountSerializer(serializers.ModelSerializer):
+    currency_code = serializers.CharField(source="currency.alpha3", read_only=True)
+
+    class Meta:
+        model = SavingsAccount
+        fields = ["id", "name", "currency", "currency_code", "identifier", "active"]
+
+
+class SavingsPeriodSerializer(serializers.Serializer):
+    period = serializers.PrimaryKeyRelatedField(queryset=Period.objects.all())
+
+
+class SavingsSetBalanceSerializer(SavingsPeriodSerializer):
+    opening = serializers.DecimalField(max_digits=13, decimal_places=2, required=False)
+    real = serializers.DecimalField(max_digits=13, decimal_places=2, required=False, allow_null=True)

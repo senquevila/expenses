@@ -11,6 +11,7 @@ from expenses import api as api_views
 
 router = DefaultRouter()
 router.register(r"budgets", BudgetViewSet, basename="api-budgets")
+router.register(r"savings_accounts", api_views.SavingsAccountViewSet, basename="api-savings-accounts")
 router.register(r"accounts", api_views.AccountViewSet, basename="api-accounts")
 router.register(r"currencies", api_views.CurrencyViewSet, basename="api-currencies")
 router.register(r"currency_converts", api_views.CurrencyConvertViewSet, basename="api-currency_converts")

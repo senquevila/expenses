@@ -376,6 +376,46 @@ class Subscription(models.Model):
         return self.monthly_payment * exchange
 
 
+class SavingsAccount(models.Model):
+    """A real bank account holding cash. Not an Account: that one is a category."""
+
+    name = models.CharField(_("Nombre"), max_length=100)
+    currency = models.ForeignKey(Currency, on_delete=models.PROTECT)
+    # Same value as Upload.identifier: the uploads of this account bring its movements.
+    identifier = models.CharField(_("Identificador"), max_length=50, blank=True, null=True)
+    active = models.BooleanField(_("Activa"), default=True)
+
+    class Meta:
+        verbose_name = _("Cuenta de ahorro")
+        verbose_name_plural = _("Cuentas de ahorro")
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({self.currency.alpha3})"
+
+
+class SavingsBalance(models.Model):
+    """Opening balance of one savings account for one period, typed from the bank statement.
+
+    Never a Transaction: it would count as income in every total. The month's movements
+    come from the uploads with the account's identifier, so calculated = opening + movements.
+    `real` is what the bank says: uploads rarely catch every operation, so both are kept.
+    """
+
+    account = models.ForeignKey(SavingsAccount, on_delete=models.CASCADE)
+    period = models.ForeignKey(Period, on_delete=models.CASCADE)
+    opening = models.DecimalField(_("Saldo inicial"), max_digits=13, decimal_places=2, default=0)
+    real = models.DecimalField(_("Saldo real"), max_digits=13, decimal_places=2, blank=True, null=True)
+
+    class Meta:
+        unique_together = ("account", "period")
+        verbose_name = _("Saldo de ahorro")
+        verbose_name_plural = _("Saldos de ahorro")
+
+    def __str__(self) -> str:
+        return f"{self.period} => {self.account}: {self.opening}"
+
+
 class AccountUsage(models.Model):
     """Read-only materialized view (migration 0008): accounts ranked by transaction count, then name."""
 

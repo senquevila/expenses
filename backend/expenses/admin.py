@@ -10,6 +10,8 @@ from expenses.models import (
     Loan,
     Period,
     ProgramTransaction,
+    SavingsAccount,
+    SavingsBalance,
     Subscription,
     Transaction,
     Upload,
@@ -181,6 +183,18 @@ class SubscriptionAdmin(admin.ModelAdmin):
     list_display = ("name", "subscription_type", "monthly_payment", "is_active")
     list_filter = ("is_active", "subscription_type")
     ordering = ["subscription_type", "monthly_payment"]
+
+
+@admin.register(SavingsAccount)
+class SavingsAccountAdmin(admin.ModelAdmin):
+    list_display = ("name", "currency", "identifier", "active")
+    list_filter = ("active",)
+
+
+@admin.register(SavingsBalance)
+class SavingsBalanceAdmin(admin.ModelAdmin):
+    list_display = ("period", "account", "opening", "real")
+    list_filter = ("account",)
 
 
 @admin.register(EmailVerification)

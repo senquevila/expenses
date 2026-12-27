@@ -45,6 +45,33 @@ const STATUS_STYLES: Record<string, string> = {
   FAILED: "bg-red-100 text-red-800",
 };
 
+const IDENTIFIER_COLORS = [
+  "bg-sky-100 text-sky-800",
+  "bg-violet-100 text-violet-800",
+  "bg-emerald-100 text-emerald-800",
+  "bg-amber-100 text-amber-800",
+  "bg-rose-100 text-rose-800",
+  "bg-teal-100 text-teal-800",
+  "bg-indigo-100 text-indigo-800",
+  "bg-orange-100 text-orange-800",
+  "bg-lime-100 text-lime-800",
+  "bg-fuchsia-100 text-fuchsia-800",
+];
+
+// ponytail: color from a hash of the text, nothing stored; 10 colors, so two identifiers can share one
+export function IdentifierBadge({ identifier }: { identifier: string | null }) {
+  if (!identifier) return <span className="text-zinc-400">—</span>;
+  let hash = 0;
+  for (const ch of identifier) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return (
+    <span
+      className={`px-2 py-0.5 rounded text-xs font-medium ${IDENTIFIER_COLORS[hash % IDENTIFIER_COLORS.length]}`}
+    >
+      {identifier}
+    </span>
+  );
+}
+
 export default function Uploads() {
   const {
     uploads,
@@ -185,7 +212,7 @@ export default function Uploads() {
                       <Check
                         className={`size-4 ${filters.identifier === id ? "opacity-100" : "opacity-0"}`}
                       />
-                      {id}
+                      <IdentifierBadge identifier={id} />
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -249,8 +276,8 @@ export default function Uploads() {
                 >
                   {fileName(upload.file)}
                 </td>
-                <td className="px-6 py-4 text-sm text-zinc-700">
-                  {upload.identifier ?? "—"}
+                <td className="px-6 py-4 text-sm">
+                  <IdentifierBadge identifier={upload.identifier ?? null} />
                 </td>
                 <td className="px-6 py-4">
                   <span
