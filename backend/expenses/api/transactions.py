@@ -3,8 +3,10 @@ from datetime import date
 from decimal import Decimal
 
 from django.conf import settings
+from django.db import transaction as db_transaction
 from django.db.models import Sum
 from rest_framework import status, viewsets
+from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
@@ -115,6 +117,38 @@ class TransactionViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         return super().destroy(request, *args, **kwargs)
+
+    @action(detail=True, methods=["post"])
+    def split(self, request, pk=None):
+        """Split a bank row over several accounts: body {"parts": [{"account": id, "amount": n}, ...]}.
+
+        Parts copy the parent's period, date, description and currency, and must add up to its amount.
+        All parts are created or none, so the parent never ends up half split.
+        """
+        parent = self.get_object()
+        if parent.period.closed:
+            raise ValidationError({"detail": "The selected period is closed and cannot be modified."})
+        parts = request.data.get("parts")
+        if not isinstance(parts, list) or len(parts) < 2:
+            raise ValidationError({"parts": "Give at least two parts."})
+        common = {
+            "period": parent.period_id,
+            "currency": parent.currency_id,
+            "payment_date": parent.payment_date,
+            "description": parent.description,
+            "parent": parent.pk,
+        }
+        part_serializers = [TransactionWriteSerializer(data={**part, **common}) for part in parts]
+        for serializer in part_serializers:
+            serializer.is_valid(raise_exception=True)
+        if sum(s.validated_data["amount"] for s in part_serializers) != parent.amount:
+            raise ValidationError({"parts": f"Parts must add up to {parent.amount}."})
+        with db_transaction.atomic():
+            for serializer in part_serializers:
+                serializer.save()
+        AccountUsage.refresh()
+        children = TransactionReadSerializer(parent.children.all(), many=True).data
+        return Response(children, status=status.HTTP_201_CREATED)
 
 
 class ProgramTransactionViewSet(viewsets.ModelViewSet):

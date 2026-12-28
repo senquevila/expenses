@@ -5,6 +5,7 @@ import * as Switch from "@radix-ui/react-switch";
 import { ArrowRight, List, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import type { Period, PeriodSummaryItem } from "@/_models/period.model";
 import { periodService } from "@/_services/period.service";
 import Money from "@/_shared/components/Money";
@@ -12,6 +13,7 @@ import PeriodForm from "@/_shared/components/PeriodForm";
 import { usePeriodStore } from "@/_store/period.store";
 
 export default function Periods() {
+  const t = useT();
   const { periods, fetchAll, loading, toggle } = usePeriodStore();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -84,7 +86,7 @@ export default function Periods() {
                     type="button"
                     onClick={() => openSummary(period)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-zinc-600 border border-zinc-200 rounded-md hover:bg-zinc-50 transition-colors"
-                    title="View transactions summary"
+                    title={t("tip.viewSummary")}
                   >
                     <List className="size-4" />
                     Transactions
@@ -149,7 +151,7 @@ export default function Periods() {
                               )
                             }
                             className="inline-flex items-center gap-1 px-2 py-1 text-xs text-zinc-600 border border-zinc-200 rounded hover:bg-zinc-50 transition-colors"
-                            title="Go to transactions"
+                            title={t("tip.goToTransactions")}
                           >
                             <ArrowRight className="size-3" />
                             Go

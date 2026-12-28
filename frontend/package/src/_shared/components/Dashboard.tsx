@@ -25,6 +25,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useT } from "@/_libs/i18n";
 import type { Period, PeriodDashboard } from "@/_models/period.model";
 import type { UploadGaps } from "@/_models/upload.model";
 import { periodService } from "@/_services/period.service";
@@ -60,6 +61,7 @@ const PIE_COLORS = [
 ];
 
 export function Dashboard() {
+  const t = useT();
   const [periods, setPeriods] = useState<Period[]>([]);
   const [idx, setIdx] = useState(-1);
   const [metrics, setMetrics] = useState<PeriodDashboard | null>(null);
@@ -156,7 +158,7 @@ export function Dashboard() {
                     onClick={refreshUploads}
                     disabled={uploadsRefreshing}
                     className="p-1.5 rounded hover:bg-zinc-100 disabled:opacity-40 transition-colors"
-                    title="Refresh"
+                    title={t("tip.refresh")}
                   >
                     <RefreshCw
                       className={`size-4 text-zinc-500 ${uploadsRefreshing ? "animate-spin" : ""}`}
@@ -208,6 +210,7 @@ export function Dashboard() {
             onClick={() => setIdx((i) => Math.min(i + 1, periods.length - 1))}
             disabled={idx >= periods.length - 1}
             className="p-1.5 rounded hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            title={t("tip.prevPeriod")}
           >
             <ChevronLeft className="size-4" />
           </button>
@@ -224,6 +227,7 @@ export function Dashboard() {
             onClick={() => setIdx((i) => Math.max(i - 1, 0))}
             disabled={idx === 0}
             className="p-1.5 rounded hover:bg-zinc-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            title={t("tip.nextPeriod")}
           >
             <ChevronRight className="size-4" />
           </button>

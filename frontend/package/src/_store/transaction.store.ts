@@ -34,6 +34,10 @@ interface TransactionState {
   fetchAll: (params?: FetchParams) => Promise<void>;
   add: (data: CreateTransactionRequest) => Promise<void>;
   edit: (id: number, data: UpdateTransactionRequest) => Promise<void>;
+  split: (
+    id: number,
+    parts: { account: number; amount: number }[],
+  ) => Promise<void>;
   remove: (id: number) => Promise<void>;
 }
 
@@ -98,6 +102,14 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     } finally {
       set({ loading: false });
     }
+  },
+
+  split: async (id, parts) => {
+    await transactionService.split(id, parts);
+    toast.success("Transaction split");
+    // the parent drops out of the listing and its parts come in
+    const { fetchAll, fetchParams } = get();
+    await fetchAll(fetchParams);
   },
 
   remove: async (id) => {

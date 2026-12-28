@@ -5,6 +5,7 @@ import { Check, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { parseApiError } from "@/_libs/api/error";
+import { useT } from "@/_libs/i18n";
 import type {
   UploadTemplate,
   UploadTemplateRequest,
@@ -40,6 +41,7 @@ export function describeColumns(columns: UploadTemplate["columns"]): string {
 }
 
 export default function UploadTemplates() {
+  const t = useT();
   const [templates, setTemplates] = useState<UploadTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   // null = dialog closed, "new" = creating, a template = editing it
@@ -137,34 +139,36 @@ export default function UploadTemplates() {
                   </td>
                 </tr>
               ) : (
-                templates.map((t) => (
-                  <tr key={t.id} className="border-b hover:bg-zinc-50">
-                    <td className="px-6 py-4">{t.name}</td>
-                    <td className="px-6 py-4">{TYPE_LABELS[t.upload_type]}</td>
+                templates.map((tpl) => (
+                  <tr key={tpl.id} className="border-b hover:bg-zinc-50">
+                    <td className="px-6 py-4">{tpl.name}</td>
+                    <td className="px-6 py-4">
+                      {TYPE_LABELS[tpl.upload_type]}
+                    </td>
                     <td className="px-6 py-4 font-mono text-xs text-zinc-600">
-                      row {t.row_start} · {describeColumns(t.columns)}
+                      row {tpl.row_start} · {describeColumns(tpl.columns)}
                     </td>
                     <td className="px-6 py-4">
                       <span
-                        className={`px-2 py-0.5 rounded text-xs ${t.active ? "bg-green-100 text-green-800" : "bg-zinc-100 text-zinc-500"}`}
+                        className={`px-2 py-0.5 rounded text-xs ${tpl.active ? "bg-green-100 text-green-800" : "bg-zinc-100 text-zinc-500"}`}
                       >
-                        {t.active ? "Active" : "Inactive"}
+                        {tpl.active ? "Active" : "Inactive"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right whitespace-nowrap">
                       <button
                         type="button"
-                        onClick={() => duplicate(t)}
+                        onClick={() => duplicate(tpl)}
                         className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                        aria-label="Duplicate template"
+                        title={t("tip.duplicateTemplate")}
                       >
                         <Copy className="size-4 text-zinc-500" />
                       </button>
                       <button
                         type="button"
-                        onClick={() => setEditing(t)}
+                        onClick={() => setEditing(tpl)}
                         className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                        aria-label="Edit template"
+                        title={t("tip.editTemplate")}
                       >
                         <Pencil className="size-4 text-zinc-500" />
                       </button>

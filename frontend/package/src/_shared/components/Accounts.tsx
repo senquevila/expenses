@@ -10,12 +10,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import type { Account } from "@/_models/account.model";
 import AccountForm from "@/_shared/components/AccountForm";
 import TransferForm from "@/_shared/components/TransferForm";
 import { useAccountStore } from "@/_store/account.store";
 
 export function Accounts() {
+  const t = useT();
   const { accounts, loading, fetchAll } = useAccountStore();
   const [createOpen, setCreateOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
@@ -132,8 +134,8 @@ export function Accounts() {
                             <Link
                               href={`/transactions?account=${account.id}`}
                               className="p-1 rounded hover:bg-zinc-100 transition-colors"
-                              aria-label="View transactions"
-                              title="View transactions"
+                              aria-label={t("tip.viewTransactions")}
+                              title={t("tip.viewTransactions")}
                             >
                               <List className="size-4 text-zinc-400" />
                             </Link>
@@ -141,7 +143,7 @@ export function Accounts() {
                               type="button"
                               onClick={() => setEditingAccount(account)}
                               className="p-1 rounded hover:bg-zinc-100 transition-colors"
-                              aria-label="Edit account"
+                              title={t("tip.editAccount")}
                             >
                               <Pencil className="size-4 text-zinc-400" />
                             </button>
@@ -155,16 +157,18 @@ export function Accounts() {
                                   ? "text-green-600"
                                   : "text-zinc-300"
                               }`}
-                              aria-label={
+                              aria-label={t(
                                 account.is_valid
-                                  ? "Counts in totals"
-                                  : "Not counted in totals"
-                              }
+                                  ? "tip.countsInTotals"
+                                  : "tip.notInTotals",
+                              )}
                             >
                               <title>
-                                {account.is_valid
-                                  ? "Counts in totals"
-                                  : "Not counted in totals"}
+                                {t(
+                                  account.is_valid
+                                    ? "tip.countsInTotals"
+                                    : "tip.notInTotals",
+                                )}
                               </title>
                             </CircleDollarSign>
                             <span

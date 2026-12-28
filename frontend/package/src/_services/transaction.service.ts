@@ -47,6 +47,14 @@ export const transactionService = {
     await apiClient.patch(`transactions/${id}/`, data);
   },
 
+  // all parts or none; the backend checks they add up to the parent's amount
+  async split(
+    id: number,
+    parts: { account: number; amount: number }[],
+  ): Promise<void> {
+    await apiClient.post(`transactions/${id}/split/`, { parts });
+  },
+
   async delete(id: number): Promise<void> {
     await apiClient.delete(`transactions/${id}/`);
   },

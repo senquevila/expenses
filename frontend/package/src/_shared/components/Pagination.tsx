@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useT } from "@/_libs/i18n";
 
 interface PaginationProps {
   page: number;
@@ -33,6 +34,7 @@ export default function Pagination({
   count,
   itemLabel,
 }: PaginationProps) {
+  const t = useT();
   const label = itemLabel ?? "item";
   return (
     <div className="flex items-center justify-between mt-4">
@@ -50,9 +52,10 @@ export default function Pagination({
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1 || loading}
           className="p-2 rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          aria-label="Previous page"
+          aria-label={t("tip.prevPage")}
+          title={t("tip.prevPage")}
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeft className="size-4" aria-hidden />
         </button>
         {buildPageWindows(page, totalPages).map((item, i) =>
           item === "..." ? (
@@ -68,6 +71,7 @@ export default function Pagination({
               key={item}
               onClick={() => onPageChange(item)}
               disabled={loading}
+              aria-current={item === page ? "page" : undefined}
               className={`min-w-[2rem] h-8 px-2 rounded border text-sm transition-colors disabled:cursor-not-allowed ${
                 item === page
                   ? "bg-zinc-900 border-zinc-900 text-white"
@@ -83,9 +87,10 @@ export default function Pagination({
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages || loading}
           className="p-2 rounded border border-zinc-200 text-zinc-600 hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-          aria-label="Next page"
+          aria-label={t("tip.nextPage")}
+          title={t("tip.nextPage")}
         >
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-4" aria-hidden />
         </button>
       </div>
     </div>

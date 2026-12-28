@@ -21,7 +21,7 @@ def movements(account: SavingsAccount, period) -> Decimal:
     if not account.template_id:
         return Decimal(0)
     total = Transaction.objects.filter(
-        upload__template_id=account.template_id, period=period, currency_id=account.currency_id
+        upload__template_id=account.template_id, period=period, currency_id=account.currency_id, parent__isnull=True
     ).aggregate(total=Sum(F("amount") * F("account__sign")))["total"]
     return total or Decimal(0)
 

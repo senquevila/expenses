@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/_libs/i18n";
 // --- Types ---
 
 export type ColumnMapType = "credit_card" | "savings_account";
@@ -56,6 +57,7 @@ export default function ColumnMapEditor({
   value: columnMap,
   onChange: onColumnMapChange,
 }: ColumnMapEditorProps) {
+  const t = useT();
   function setNum(key: "date" | "description" | "currencyCol", value: number) {
     onColumnMapChange({ ...columnMap, [key]: value });
   }
@@ -171,7 +173,7 @@ export default function ColumnMapEditor({
             </select>
             <button
               type="button"
-              aria-label={`Remove amount ${i + 1}`}
+              title={`${t("tip.removeAmount")} ${i + 1}`}
               onClick={() =>
                 onColumnMapChange({
                   ...columnMap,

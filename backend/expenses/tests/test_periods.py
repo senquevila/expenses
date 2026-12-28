@@ -175,3 +175,22 @@ class TestPeriodSummaryEndpoint(AuthTestCase):
         account_ids = [row["account_id"] for row in response.json()]
         self.assertIn(self.food.pk, account_ids)
         self.assertNotIn(self.transport.pk, account_ids)
+
+
+class TestSplitTransaction(TestCase):
+    def test_parent_with_children_is_replaced_by_its_parts(self):
+        period = Period.objects.create(month=2, year=2026, closed=False)
+        currency = Currency.objects.get(alpha3="HNL")
+        food = Account.objects.create(name="Food", sign=Account.INCOME)
+        rent = Account.objects.create(name="Rent", sign=Account.INCOME)
+        parent = Transaction.objects.create(period=period, account=food, currency=currency, amount=Decimal("1000"))
+        calculate_period_total(period)
+        self.assertEqual(period.total, Decimal("1000"))  # not split yet: counts itself
+
+        for account, amount in [(food, "300"), (rent, "700")]:
+            Transaction.objects.create(
+                period=period, account=account, currency=currency, amount=Decimal(amount), parent=parent
+            )
+        calculate_period_total(period)
+        self.assertEqual(period.total, Decimal("1000"))  # parent dropped, children counted once
+        self.assertEqual(Transaction.objects.valid().count(), 2)

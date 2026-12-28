@@ -1,14 +1,16 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { FileText, Pencil, Plus, Search } from "lucide-react";
+import { FileText, Pencil, Plus, Search, Split } from "lucide-react";
 import Papa from "papaparse";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import { notifyError } from "@/_libs/notify";
 import type { Transaction } from "@/_models/transaction.model";
 import { uploadService } from "@/_services/upload.service";
 import Money from "@/_shared/components/Money";
 import Pagination from "@/_shared/components/Pagination";
+import SplitForm from "@/_shared/components/SplitForm";
 import TransactionForm from "@/_shared/components/TransactionForm";
 import { useAccountStore } from "@/_store/account.store";
 import { useTransactionStore } from "@/_store/transaction.store";
@@ -24,6 +26,7 @@ export default function Transactions({
   initialPeriod,
   initialAccount,
 }: TransactionsProps) {
+  const t = useT();
   const transactions = useTransactionStore((s) => s.transactions);
   const total = useTransactionStore((s) => s.total);
   const loading = useTransactionStore((s) => s.loading);
@@ -34,6 +37,7 @@ export default function Transactions({
   const [open, setOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
+  const [splitting, setSplitting] = useState<Transaction | null>(null);
   const [csv, setCsv] = useState<{ name: string; rows: string[][] } | null>(
     null,
   );
@@ -106,18 +110,27 @@ export default function Transactions({
     fetchAll({ ...filterParams, page: p });
   }
 
-  if (loading) return <div className="p-8">Loading...</div>;
+  if (loading)
+    return (
+      <div className="p-8" role="status">
+        {t("common.loading")}
+      </div>
+    );
 
   return (
     <div className="p-8">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Transactions</h1>
+        <h1 className="text-3xl font-bold">{t("nav.transactions")}</h1>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none" />
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-zinc-400 pointer-events-none"
+              aria-hidden
+            />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder={t("tx.search")}
+              aria-label={t("tx.searchLabel")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 pr-3 py-2 border border-zinc-300 rounded-md shadow-sm bg-white text-sm w-52"
@@ -125,8 +138,8 @@ export default function Transactions({
           </div>
           <input
             type="date"
-            aria-label="From date"
-            title="From date"
+            aria-label={t("tip.fromDate")}
+            title={t("tip.fromDate")}
             value={dateFrom}
             max={dateTo || undefined}
             onChange={(e) => handleDateFromChange(e.target.value)}
@@ -134,14 +147,15 @@ export default function Transactions({
           />
           <input
             type="date"
-            aria-label="To date"
-            title="To date"
+            aria-label={t("tip.toDate")}
+            title={t("tip.toDate")}
             value={dateTo}
             min={dateFrom || undefined}
             onChange={(e) => setDateTo(e.target.value)}
             className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
           />
           <select
+            aria-label={t("tx.filterAccount")}
             value={selectedAccount}
             onChange={(e) =>
               setSelectedAccount(
@@ -150,7 +164,7 @@ export default function Transactions({
             }
             className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
           >
-            <option value="">All accounts</option>
+            <option value="">{t("tx.allAccounts")}</option>
             {accounts.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -163,15 +177,18 @@ export default function Transactions({
                 type="button"
                 className="flex items-center gap-2 px-4 py-2 bg-zinc-900 text-white rounded-lg hover:bg-zinc-800 transition-colors"
               >
-                <Plus className="size-5" />
-                Add Transaction
+                <Plus className="size-5" aria-hidden />
+                {t("tx.add")}
               </button>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-              <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+              <Dialog.Content
+                aria-describedby={undefined}
+                className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg"
+              >
                 <Dialog.Title className="text-xl font-semibold mb-4">
-                  New Transaction
+                  {t("tx.new")}
                 </Dialog.Title>
                 <TransactionForm onCancel={() => setOpen(false)} />
               </Dialog.Content>
@@ -186,9 +203,12 @@ export default function Transactions({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg"
+          >
             <Dialog.Title className="text-xl font-semibold mb-4">
-              Edit Transaction
+              {t("tip.editTransaction")}
             </Dialog.Title>
             {editingTransaction && (
               <TransactionForm
@@ -200,10 +220,37 @@ export default function Transactions({
         </Dialog.Portal>
       </Dialog.Root>
 
+      <Dialog.Root
+        open={!!splitting}
+        onOpenChange={(o) => !o && setSplitting(null)}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg"
+          >
+            <Dialog.Title className="text-xl font-semibold mb-4">
+              {t("split.title")}
+            </Dialog.Title>
+            {splitting && (
+              <SplitForm
+                transaction={splitting}
+                accounts={accounts}
+                onDone={() => setSplitting(null)}
+              />
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
       <Dialog.Root open={!!csv} onOpenChange={(o) => !o && setCsv(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-6xl max-h-[90vh] flex flex-col -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-6xl max-h-[90vh] flex flex-col -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg"
+          >
             <Dialog.Title className="text-xl font-semibold mb-4">
               {csv?.name}
             </Dialog.Title>
@@ -217,6 +264,7 @@ export default function Transactions({
                         return (
                           <Cell
                             key={j}
+                            scope={i === 0 ? "col" : undefined}
                             className={`border px-2 py-1 whitespace-nowrap text-left ${
                               i === 0 ? "bg-zinc-100 sticky top-0" : ""
                             }`}
@@ -238,11 +286,21 @@ export default function Transactions({
         <table className="w-full">
           <thead className="bg-zinc-100 border-b">
             <tr>
-              <th className="text-left px-6 py-3 font-semibold">Date</th>
-              <th className="text-left px-6 py-3 font-semibold">Description</th>
-              <th className="text-left px-6 py-3 font-semibold">Account</th>
-              <th className="text-right px-6 py-3 font-semibold">Amount</th>
-              <th className="px-6 py-3" />
+              <th scope="col" className="text-left px-6 py-3 font-semibold">
+                {t("tx.date")}
+              </th>
+              <th scope="col" className="text-left px-6 py-3 font-semibold">
+                {t("tx.description")}
+              </th>
+              <th scope="col" className="text-left px-6 py-3 font-semibold">
+                {t("tx.account")}
+              </th>
+              <th scope="col" className="text-right px-6 py-3 font-semibold">
+                {t("tx.amount")}
+              </th>
+              <th scope="col" className="px-6 py-3">
+                <span className="sr-only">{t("tx.actions")}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -263,19 +321,29 @@ export default function Transactions({
                         openUploadFile(transaction.upload)
                       }
                       className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                      aria-label="View original CSV"
-                      title="View original CSV"
+                      aria-label={t("tip.viewCsv")}
+                      title={t("tip.viewCsv")}
                     >
-                      <FileText className="size-4 text-zinc-500" />
+                      <FileText className="size-4 text-zinc-600" aria-hidden />
                     </button>
                   )}
                   <button
                     type="button"
+                    onClick={() => setSplitting(transaction)}
+                    className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+                    aria-label={t("tip.split")}
+                    title={t("tip.split")}
+                  >
+                    <Split className="size-4 text-zinc-600" aria-hidden />
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => setEditingTransaction(transaction)}
                     className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                    aria-label="Edit transaction"
+                    aria-label={t("tip.editTransaction")}
+                    title={t("tip.editTransaction")}
                   >
-                    <Pencil className="size-4 text-zinc-500" />
+                    <Pencil className="size-4 text-zinc-600" aria-hidden />
                   </button>
                 </td>
               </tr>
@@ -285,7 +353,7 @@ export default function Transactions({
             <tfoot className="bg-zinc-50 border-t font-semibold">
               <tr>
                 <td className="px-6 py-3" colSpan={3}>
-                  Total ({totalCount} transactions)
+                  {t("tx.total")} ({totalCount} {t("tx.countLabel")})
                 </td>
                 <td className="px-6 py-3 text-right">
                   <Money value={total} />

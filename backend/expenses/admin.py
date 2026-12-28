@@ -123,6 +123,7 @@ class TransactionAdmin(admin.ModelAdmin):
         "upload__file",
     )
     actions = [update_local_amount]
+    raw_id_fields = ("parent",)
 
     def account_name(self, obj):
         return obj.account.name

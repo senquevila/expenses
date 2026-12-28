@@ -133,6 +133,7 @@ class TransactionWriteSerializer(serializers.ModelSerializer):
             "payment_date",
             "identifier",
             "upload",
+            "parent",
         ]
 
     def validate_period(self, period):

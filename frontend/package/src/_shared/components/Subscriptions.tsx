@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import type { Subscription } from "@/_models/subscription.model";
 import { MissingRates } from "@/_shared/components/MissingRates";
 import Money from "@/_shared/components/Money";
@@ -10,6 +11,7 @@ import SubscriptionForm from "@/_shared/components/SubscriptionForm";
 import { useSubscriptionStore } from "@/_store/subscription.store";
 
 export function Subscriptions() {
+  const t = useT();
   const [filter, setFilter] = useState<"all" | "active">("active");
   const [open, setOpen] = useState(false);
   const [editingSubscription, setEditingSubscription] =
@@ -174,7 +176,7 @@ export function Subscriptions() {
                   type="button"
                   onClick={() => setEditingSubscription(subscription)}
                   className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                  aria-label="Edit subscription"
+                  title={t("tip.editSubscription")}
                 >
                   <Pencil className="size-4 text-zinc-500" />
                 </button>

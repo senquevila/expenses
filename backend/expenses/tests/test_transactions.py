@@ -88,3 +88,36 @@ class TestTransactionDateRange(AuthTestCase):
         self.assertEqual(self.client.get(url, {"date_from": "2026-03-10", "date_to": "2026-03-20"}).data["count"], 2)
         self.assertEqual(self.client.get(url, {"date_to": "2026-03-01"}).data["count"], 1)
         self.assertEqual(self.client.get(url, {"date_from": "bad"}).status_code, 400)
+
+
+class TestSplitTransaction(AuthTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.period = Period.objects.create(month=3, year=2026, closed=False)
+        cls.currency = Currency.objects.get(alpha3="HNL")
+        cls.food = Account.objects.create(name="Food", sign=Account.INCOME)
+        cls.rent = Account.objects.create(name="Rent", sign=Account.INCOME)
+
+    def setUp(self):
+        super().setUp()
+        self.parent = Transaction.objects.create(
+            period=self.period, account=self.food, currency=self.currency, amount=Decimal("1000"), description="Bank"
+        )
+        self.url = reverse("api-expenses-split", args=[self.parent.pk])
+
+    def test_split_creates_parts_and_hides_parent(self):
+        parts = [{"account": self.food.pk, "amount": "300"}, {"account": self.rent.pk, "amount": "700"}]
+        response = self.client.post(self.url, {"parts": parts}, content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+        children = self.parent.children.all()
+        self.assertEqual(children.count(), 2)
+        self.assertTrue(all(c.description == "Bank" and c.period_id == self.period.pk for c in children))
+        listed = self.client.get(reverse("api-expenses-list")).data
+        self.assertEqual(listed["count"], 2)
+        self.assertEqual(Decimal(str(listed["total"]["value"])), Decimal("1000"))
+
+    def test_parts_must_add_up(self):
+        parts = [{"account": self.food.pk, "amount": "300"}, {"account": self.rent.pk, "amount": "600"}]
+        response = self.client.post(self.url, {"parts": parts}, content_type="application/json")
+        self.assertEqual(response.status_code, 400)
+        self.assertFalse(self.parent.children.exists())

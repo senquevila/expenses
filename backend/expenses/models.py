@@ -200,7 +200,8 @@ class UploadTemplate(CreationModificationDateMixin):
 
 class TransactionQuerySet(models.QuerySet):
     def valid(self):
-        return self.filter(account__is_valid=True)
+        # a split transaction counts through its children, never itself
+        return self.filter(account__is_valid=True, children__isnull=True)
 
 
 class Transaction(Accountable):
@@ -215,6 +216,15 @@ class Transaction(Accountable):
         blank=True,
         null=True,
         on_delete=models.CASCADE,
+    )
+    parent = models.ForeignKey(
+        "self",
+        verbose_name=_("Transacción padre"),
+        blank=True,
+        null=True,
+        on_delete=models.CASCADE,
+        related_name="children",
+        help_text=_("Si una transacción del banco cubre varias cuentas, sus partes la apuntan como padre."),
     )
 
     class Meta:

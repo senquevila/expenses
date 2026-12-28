@@ -210,7 +210,7 @@ export function Loans() {
                   type="button"
                   onClick={() => setEditingLoan(loan)}
                   className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                  aria-label="Edit loan"
+                  title={t("tip.editLoan")}
                 >
                   <Pencil className="size-4 text-zinc-500" />
                 </button>

@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Pencil, Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import type { Association } from "@/_models/association.model";
 import AssociationForm from "@/_shared/components/AssociationForm";
 import { useAccountStore } from "@/_store/account.store";
@@ -11,6 +12,7 @@ import { useAssociationStore } from "@/_store/association.store";
 const DEBOUNCE_DELAY_MS = 400;
 
 export default function Associations() {
+  const t = useT();
   const { associations, loading, fetchAll } = useAssociationStore();
   const { accounts, fetchAll: fetchAccounts } = useAccountStore();
   const [createOpen, setCreateOpen] = useState(false);
@@ -173,7 +175,7 @@ export default function Associations() {
                         type="button"
                         onClick={() => setEditingAssociation(association)}
                         className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                        aria-label="Edit association"
+                        title={t("tip.editAssociation")}
                       >
                         <Pencil className="size-4 text-zinc-500" />
                       </button>

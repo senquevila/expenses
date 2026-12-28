@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import { notifyError } from "@/_libs/notify";
 import type { Transaction } from "@/_models/transaction.model";
 import { transactionService } from "@/_services/transaction.service";
@@ -16,6 +17,7 @@ interface UploadStepProcessProps {
 export default function UploadStepProcess({
   uploadId,
 }: UploadStepProcessProps) {
+  const t = useT();
   const { accounts, fetchAll } = useAccountStore();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,7 +141,7 @@ export default function UploadStepProcess({
                     </select>
                     <button
                       type="button"
-                      title="Associate"
+                      title={t("tip.associate")}
                       onClick={() => setAssociateToken(tx.description ?? "")}
                       disabled={!tx.description}
                       className="shrink-0 p-1 rounded text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 disabled:opacity-30"

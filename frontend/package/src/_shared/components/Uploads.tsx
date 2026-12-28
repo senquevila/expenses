@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useT } from "@/_libs/i18n";
 import {
   Command,
   CommandEmpty,
@@ -73,6 +74,7 @@ export function IdentifierBadge({ identifier }: { identifier: string | null }) {
 }
 
 export default function Uploads() {
+  const t = useT();
   const {
     uploads,
     count,
@@ -317,7 +319,7 @@ export default function Uploads() {
                           type="button"
                           onClick={() => setSelectedUpload(upload)}
                           className="p-2 text-zinc-400 hover:text-zinc-700 transition-colors rounded"
-                          title="View transactions"
+                          title={t("tip.viewTransactions")}
                         >
                           <List className="size-4" />
                         </button>
@@ -331,7 +333,7 @@ export default function Uploads() {
                               setOpen(true);
                             }}
                             className="p-2 text-zinc-400 hover:text-zinc-700 transition-colors rounded"
-                            title="Process upload"
+                            title={t("tip.processUpload")}
                           >
                             <RotateCcw className="size-4" />
                           </button>
@@ -340,7 +342,7 @@ export default function Uploads() {
                         type="button"
                         onClick={() => setConfirmId(upload.id)}
                         className="p-2 text-zinc-400 hover:text-red-600 transition-colors rounded"
-                        title="Delete upload"
+                        title={t("tip.deleteUpload")}
                       >
                         <Trash2 className="size-4" />
                       </button>
