@@ -11,10 +11,10 @@ import {
 
 export const transactionService = {
   async getAll(params?: {
-    year?: number;
-    month?: number;
     page?: number;
     description?: string;
+    date_from?: string;
+    date_to?: string;
     period?: number;
     account?: number;
   }): Promise<TransactionsResponse> {

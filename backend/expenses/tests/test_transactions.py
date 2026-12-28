@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 from django.contrib.auth.models import User
@@ -72,3 +73,18 @@ class TestBackendRoutesNotSwallowedByFrontend(TestCase):
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response["Location"], "/admin/")
         self.assertEqual(self.client.get("/api/expenses").status_code, 301)
+
+
+class TestTransactionDateRange(AuthTestCase):
+    def test_between_is_inclusive_and_validated(self):
+        period = Period.objects.create(month=3, year=2026, closed=False)
+        currency = Currency.objects.get(alpha3="HNL")
+        account = Account.objects.create(name="Food", sign=Account.INCOME)
+        for day in (1, 10, 20):
+            Transaction.objects.create(
+                period=period, account=account, currency=currency, amount=Decimal("1"), payment_date=date(2026, 3, day)
+            )
+        url = reverse("api-expenses-list")
+        self.assertEqual(self.client.get(url, {"date_from": "2026-03-10", "date_to": "2026-03-20"}).data["count"], 2)
+        self.assertEqual(self.client.get(url, {"date_to": "2026-03-01"}).data["count"], 1)
+        self.assertEqual(self.client.get(url, {"date_from": "bad"}).status_code, 400)

@@ -1,4 +1,5 @@
 # django imports
+from datetime import date
 from decimal import Decimal
 
 from django.conf import settings
@@ -69,6 +70,15 @@ class TransactionViewSet(viewsets.ModelViewSet):
                 queryset = queryset.filter(account_id=int(account))
             except (TypeError, ValueError):
                 raise ValidationError({"account": "Must be a valid integer."})
+
+        # between filter: either bound may be omitted, both inclusive
+        for param, lookup in (("date_from", "payment_date__gte"), ("date_to", "payment_date__lte")):
+            value = self.request.query_params.get(param)
+            if value:
+                try:
+                    queryset = queryset.filter(**{lookup: date.fromisoformat(value)})
+                except ValueError:
+                    raise ValidationError({param: "Must be a date in YYYY-MM-DD format."})
 
         description = self.request.query_params.get("description")
         if description:

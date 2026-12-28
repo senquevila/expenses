@@ -13,45 +13,14 @@ import TransactionForm from "@/_shared/components/TransactionForm";
 import { useAccountStore } from "@/_store/account.store";
 import { useTransactionStore } from "@/_store/transaction.store";
 
-const MONTH_NAMES = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-const CURRENT_YEAR = new Date().getFullYear();
-const _parsedStartYear = Number(process.env.NEXT_PUBLIC_START_YEAR);
-const START_YEAR =
-  Number.isInteger(_parsedStartYear) &&
-  _parsedStartYear >= 1900 &&
-  _parsedStartYear <= CURRENT_YEAR
-    ? _parsedStartYear
-    : CURRENT_YEAR;
-const ALL_YEARS = Array.from(
-  { length: CURRENT_YEAR - START_YEAR + 1 },
-  (_, i) => CURRENT_YEAR - i,
-);
 const DEBOUNCE_DELAY_MS = 400;
 
 interface TransactionsProps {
-  initialYear?: number;
-  initialMonth?: number;
   initialPeriod?: number;
   initialAccount?: number;
 }
 
 export default function Transactions({
-  initialYear,
-  initialMonth,
   initialPeriod,
   initialAccount,
 }: TransactionsProps) {
@@ -68,20 +37,13 @@ export default function Transactions({
   const [csv, setCsv] = useState<{ name: string; rows: string[][] } | null>(
     null,
   );
-  const [activePeriod, setActivePeriod] = useState<number | undefined>(
-    initialPeriod,
-  );
-  const [selectedYear, setSelectedYear] = useState<number | "">(
-    initialYear ?? "",
-  );
-  const [selectedMonth, setSelectedMonth] = useState<number | "">(
-    initialMonth ?? "",
-  );
   const accounts = useAccountStore((s) => s.accounts);
   const fetchAccounts = useAccountStore((s) => s.fetchAll);
   const [selectedAccount, setSelectedAccount] = useState<number | "">(
     initialAccount ?? "",
   );
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -97,22 +59,21 @@ export default function Transactions({
     fetchAccounts();
   }, [fetchAccounts]);
 
-  function handleYearChange(value: number | "") {
-    setActivePeriod(undefined);
-    setSelectedYear(value);
-  }
-
-  function handleMonthChange(value: number | "") {
-    setActivePeriod(undefined);
-    setSelectedMonth(value);
+  // end date defaults to the last day of the start date's month; user can still change it
+  function handleDateFromChange(value: string) {
+    setDateFrom(value);
+    if (!value) return;
+    const [y, m] = value.split("-").map(Number);
+    const lastDay = new Date(y, m, 0).getDate();
+    setDateTo(`${value.slice(0, 7)}-${lastDay}`);
   }
 
   const filterParams = {
-    period: activePeriod,
+    period: initialPeriod,
     account: selectedAccount || undefined,
-    year: activePeriod ? undefined : selectedYear || undefined,
-    month: activePeriod ? undefined : selectedMonth || undefined,
     description: debouncedSearch || undefined,
+    date_from: dateFrom || undefined,
+    date_to: dateTo || undefined,
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: filterParams is rebuilt every render; depend on its inputs instead
@@ -120,11 +81,11 @@ export default function Transactions({
     fetchAll(filterParams);
   }, [
     fetchAll,
-    activePeriod,
+    initialPeriod,
     selectedAccount,
-    selectedYear,
-    selectedMonth,
     debouncedSearch,
+    dateFrom,
+    dateTo,
   ]);
 
   async function openUploadFile(uploadId: number) {
@@ -162,6 +123,24 @@ export default function Transactions({
               className="pl-9 pr-3 py-2 border border-zinc-300 rounded-md shadow-sm bg-white text-sm w-52"
             />
           </div>
+          <input
+            type="date"
+            aria-label="From date"
+            title="From date"
+            value={dateFrom}
+            max={dateTo || undefined}
+            onChange={(e) => handleDateFromChange(e.target.value)}
+            className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+          />
+          <input
+            type="date"
+            aria-label="To date"
+            title="To date"
+            value={dateTo}
+            min={dateFrom || undefined}
+            onChange={(e) => setDateTo(e.target.value)}
+            className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+          />
           <select
             value={selectedAccount}
             onChange={(e) =>
@@ -178,42 +157,6 @@ export default function Transactions({
               </option>
             ))}
           </select>
-          {!activePeriod && (
-            <>
-              <select
-                value={selectedYear}
-                onChange={(e) =>
-                  handleYearChange(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
-              >
-                <option value="">All years</option>
-                {ALL_YEARS.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={selectedMonth}
-                onChange={(e) =>
-                  handleMonthChange(
-                    e.target.value === "" ? "" : Number(e.target.value),
-                  )
-                }
-                className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
-              >
-                <option value="">All months</option>
-                {ALL_MONTHS.map((m) => (
-                  <option key={m} value={m}>
-                    {MONTH_NAMES[m - 1]}
-                  </option>
-                ))}
-              </select>
-            </>
-          )}
           <Dialog.Root open={open} onOpenChange={setOpen}>
             <Dialog.Trigger asChild>
               <button

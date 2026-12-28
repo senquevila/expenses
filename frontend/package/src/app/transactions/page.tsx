@@ -14,8 +14,6 @@ function TransactionsFromQuery() {
   const params = useSearchParams();
   return (
     <Transactions
-      initialYear={toInt(params.get("year"))}
-      initialMonth={toInt(params.get("month"), 1, 12)}
       initialPeriod={toInt(params.get("period"))}
       initialAccount={toInt(params.get("account"))}
     />

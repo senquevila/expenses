@@ -10,10 +10,10 @@ import type {
 import { transactionService } from "@/_services/transaction.service";
 
 type FetchParams = {
-  year?: number;
-  month?: number;
   page?: number;
   description?: string;
+  date_from?: string;
+  date_to?: string;
   period?: number;
   account?: number;
 };
