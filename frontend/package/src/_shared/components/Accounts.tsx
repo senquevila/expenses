@@ -148,11 +148,6 @@ export function Accounts() {
                           </div>
                         </div>
                         <div className="flex items-center justify-between">
-                          {account.parent !== null && (
-                            <p className="text-zinc-400 text-xs">
-                              Parent: {account.parent.name}
-                            </p>
-                          )}
                           <div className="ml-auto flex items-center gap-1.5">
                             <CircleDollarSign
                               className={`size-5 ${

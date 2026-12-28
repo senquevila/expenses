@@ -75,7 +75,6 @@ class Account(models.Model):
         (VARIABLE, "Variable"),
     )
     name = models.CharField(_("Nombre"), max_length=100)
-    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE)
     sign = models.IntegerField(_("Signo"), choices=SIGN_TYPE)
     account_type = models.CharField(_("Tipo de cuenta"), max_length=5, choices=ACCOUNT_TYPE, default=VARIABLE)
     # False: transactions kept but left out of totals, dashboard and listing (card payments, own transfers).
@@ -87,8 +86,7 @@ class Account(models.Model):
 
     def __str__(self) -> str:
         _sign = "-" if self.sign == -1 else "+"
-        p_name = f" < {self.parent.name}" if self.parent else ""
-        return f"{self.name} {p_name} [{_sign}{self.account_type}]"
+        return f"{self.name} [{_sign}{self.account_type}]"
 
 
 class Accountable(CreationModificationDateMixin):

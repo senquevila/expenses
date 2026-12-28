@@ -17,8 +17,7 @@ interface AccountFormProps {
 }
 
 export default function AccountForm({ onCancel, account }: AccountFormProps) {
-  const { accounts, add, edit, remove } = useAccountStore();
-  const parentOptions = accounts.filter((a) => a.id !== account?.id);
+  const { add, edit, remove } = useAccountStore();
 
   const {
     register,
@@ -32,14 +31,12 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           sign: account.sign,
           account_type: account.account_type as (typeof ACCOUNT_TYPES)[number],
           is_valid: account.is_valid,
-          parent: account.parent?.id ?? null,
         }
       : {
           name: "",
           sign: 1,
           account_type: "FIX",
           is_valid: true,
-          parent: null,
         },
   });
 
@@ -112,28 +109,6 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
         {errors.sign && (
           <p className="text-red-500 text-sm mt-1">{errors.sign.message}</p>
         )}
-      </div>
-      <div>
-        <label
-          htmlFor="parent"
-          className="block text-sm font-medium text-zinc-700"
-        >
-          Parent Account
-        </label>
-        <select
-          id="parent"
-          {...register("parent", {
-            setValueAs: (v) => (v === "" ? null : Number(v)),
-          })}
-          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 bg-white"
-        >
-          <option value="">None</option>
-          {parentOptions.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
       </div>
       <label className="flex items-center gap-2 text-sm text-zinc-700">
         <input type="checkbox" {...register("is_valid")} />
