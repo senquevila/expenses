@@ -1,7 +1,6 @@
 "use client";
 
-import { AlertTriangle, RefreshCw, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { RefreshCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { parseApiError } from "@/_libs/api/error";
@@ -41,75 +40,6 @@ export function BudgetBar({
         }}
       />
     </div>
-  );
-}
-
-/** Dashboard card: how much of the period's budget is used and where it is heading. */
-export function BudgetCard({ periodId }: { periodId: number }) {
-  const [status, setStatus] = useState<BudgetStatus | null | undefined>();
-
-  useEffect(() => {
-    let cancelled = false;
-    setStatus(undefined);
-    budgetService
-      .getByPeriod(periodId)
-      .then((b) => (b ? budgetService.getStatus(b.id) : null))
-      .then((s) => !cancelled && setStatus(s))
-      .catch(() => !cancelled && setStatus(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [periodId]);
-
-  if (status === undefined) return null;
-
-  const overCount = status?.accounts.filter((a) => a.over_budget).length ?? 0;
-  return (
-    <Link
-      href="/budgets"
-      className="block bg-white p-5 rounded-lg shadow-sm hover:shadow transition-shadow"
-    >
-      <p className="text-xs text-zinc-500 uppercase tracking-wide mb-2">
-        Budget
-      </p>
-      {!status ? (
-        <p className="text-sm text-zinc-500">
-          No budget for this period yet. Generate one from the last 3 closed
-          periods.
-        </p>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
-            <p className="text-sm">
-              <span className="text-2xl font-bold">
-                {status.percentage != null
-                  ? `${status.percentage.toFixed(0)}%`
-                  : "—"}
-              </span>{" "}
-              <span className="text-zinc-500">
-                used of {status.currency} {fmtAmount(status.budget)}
-              </span>
-            </p>
-            <p
-              className={`text-sm ${status.over_budget ? "text-red-600 font-semibold" : "text-zinc-500"}`}
-            >
-              Projected: {status.currency} {fmtAmount(status.projected)}
-            </p>
-          </div>
-          <BudgetBar
-            percentage={status.percentage}
-            overBudget={status.over_budget}
-          />
-          {overCount > 0 && (
-            <p className="flex items-center gap-1.5 text-xs text-red-600 mt-2">
-              <AlertTriangle className="size-3.5" />
-              {overCount} {overCount === 1 ? "account" : "accounts"} heading
-              over budget
-            </p>
-          )}
-        </>
-      )}
-    </Link>
   );
 }
 
@@ -274,26 +204,15 @@ export default function Budgets() {
                     <th className="text-right px-6 py-3 font-semibold">
                       Projected
                     </th>
+                    <th className="text-right px-6 py-3 font-semibold">
+                      Status
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {status.accounts.map((a) => (
                     <tr key={a.account} className="border-b hover:bg-zinc-50">
-                      <td className="px-6 py-3">
-                        <span className="flex items-center gap-2">
-                          {a.over_budget && (
-                            <AlertTriangle
-                              className="size-4 text-red-500 shrink-0"
-                              aria-label={
-                                a.budget
-                                  ? "Projected over budget"
-                                  : "Spending without budget"
-                              }
-                            />
-                          )}
-                          {a.account_name}
-                        </span>
-                      </td>
+                      <td className="px-6 py-3">{a.account_name}</td>
                       <td className="px-6 py-3 text-right tabular-nums">
                         {fmtAmount(a.budget)}
                       </td>
@@ -315,6 +234,15 @@ export default function Budgets() {
                         className={`px-6 py-3 text-right tabular-nums ${a.over_budget ? "text-red-600 font-semibold" : ""}`}
                       >
                         {fmtAmount(a.projected)}
+                      </td>
+                      <td
+                        className={`px-6 py-3 text-right tabular-nums font-semibold ${a.over_budget ? "text-red-600" : "text-emerald-600"}`}
+                      >
+                        {a.budget
+                          ? `${((a.projected / a.budget) * 100).toFixed(0)}%`
+                          : a.projected
+                            ? "No budget"
+                            : "—"}
                       </td>
                     </tr>
                   ))}

@@ -30,7 +30,6 @@ import type { Period, PeriodDashboard } from "@/_models/period.model";
 import type { UploadGaps } from "@/_models/upload.model";
 import { periodService } from "@/_services/period.service";
 import { uploadService } from "@/_services/upload.service";
-import { BudgetCard } from "@/_shared/components/Budgets";
 import Money from "@/_shared/components/Money";
 import MoneyFlowCard from "@/_shared/components/MoneyFlowCard";
 
@@ -234,10 +233,6 @@ export function Dashboard() {
         </div>
       </div>
 
-      <div className="mb-6">
-        <BudgetCard periodId={period.id} />
-      </div>
-
       {!metrics.total_expenses && !metrics.total_income ? (
         <p className="text-zinc-500 text-sm">
           No data available for this period.
@@ -295,7 +290,7 @@ export function Dashboard() {
           <MoneyFlowCard metrics={metrics} />
 
           {/* Row 3: Detail cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <DailyAverageCard
               amount={metrics.daily_average}
               currency={metrics.currency}
@@ -308,7 +303,6 @@ export function Dashboard() {
               recurring={metrics.recurring_total}
               oneOff={metrics.one_off_total}
             />
-            <AccountDistributionCard accounts={metrics.distribution} />
           </div>
 
           {/* Row 4: Daily activity chart */}
@@ -605,6 +599,13 @@ function RecurringVsOneOffCard({
                   <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                 ))}
               </Pie>
+              <Tooltip
+                contentStyle={{ borderRadius: 8 }}
+                formatter={(v: unknown, name: unknown) => [
+                  `${(((v as number) / total) * 100).toFixed(0)}%`,
+                  name as string,
+                ]}
+              />
             </PieChart>
           </div>
           <div className="space-y-1.5 mt-1">
@@ -693,64 +694,6 @@ function DailyActivityChart({
           />
         </LineChart>
       </ResponsiveContainer>
-    </div>
-  );
-}
-
-function AccountDistributionCard({
-  accounts,
-}: {
-  accounts: { name: string; amount: number; percentage: number }[];
-}) {
-  const data = accounts.map((a) => ({ name: a.name, value: a.amount }));
-
-  return (
-    <div className="bg-white p-5 rounded-lg shadow-sm">
-      <p className="text-xs text-zinc-500 uppercase tracking-wide mb-2">
-        Expense Distribution
-      </p>
-      {data.length === 0 ? (
-        <p className="text-sm text-zinc-400">No data.</p>
-      ) : (
-        <>
-          <div className="flex justify-center">
-            <PieChart width={120} height={110}>
-              <Pie
-                data={data}
-                cx={55}
-                cy={50}
-                innerRadius={28}
-                outerRadius={48}
-                dataKey="value"
-                strokeWidth={0}
-              >
-                {data.map((_, i) => (
-                  <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                ))}
-              </Pie>
-            </PieChart>
-          </div>
-          <div className="space-y-1.5 mt-1 max-h-24 overflow-y-auto pr-1">
-            {accounts.map((a, i) => (
-              <div
-                key={a.name}
-                className="flex items-center justify-between text-xs"
-              >
-                <span className="flex items-center gap-1.5 truncate max-w-[70%]">
-                  <span
-                    className="w-2 h-2 rounded-full inline-block flex-shrink-0"
-                    style={{ background: PIE_COLORS[i % PIE_COLORS.length] }}
-                  />
-                  <span className="truncate">{a.name}</span>
-                </span>
-                <span className="text-zinc-600 font-medium ml-1">
-                  {a.percentage.toFixed(0)}%
-                </span>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }
