@@ -26,6 +26,12 @@ class TestTransactionListTotal(AuthTestCase):
         filtered = self.client.get(url, {"account": self.food.pk}).data["total"]["value"]
         self.assertEqual(Decimal(str(filtered)), Decimal("150.25"))
 
+    def test_invalid_account_transaction_still_editable(self):
+        tx = Transaction.objects.filter(account__is_valid=False).first()
+        url = reverse("api-expenses-detail", args=[tx.pk])
+        response = self.client.patch(url, {"account": self.food.pk}, content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+
     def test_create_returns_expanded_read_shape(self):
         currency = Currency.objects.get(alpha3="HNL")
         payload = {

@@ -30,10 +30,13 @@ class TransactionViewSet(viewsets.ModelViewSet):
         return TransactionWriteSerializer
 
     def get_queryset(self):
-        queryset = super().get_queryset().valid()
+        queryset = super().get_queryset()
         year = self.request.query_params.get("year")
         month = self.request.query_params.get("month")
         upload = self.request.query_params.get("upload")
+        # invalid accounts only drop out of listings; detail actions and the upload review must still reach them
+        if self.action == "list" and upload is None:
+            queryset = queryset.valid()
         account = self.request.query_params.get("account")
         period = self.request.query_params.get("period")
 
