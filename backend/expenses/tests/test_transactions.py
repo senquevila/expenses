@@ -113,8 +113,15 @@ class TestSplitTransaction(AuthTestCase):
         self.assertEqual(children.count(), 2)
         self.assertTrue(all(c.description == "Bank" and c.period_id == self.period.pk for c in children))
         listed = self.client.get(reverse("api-expenses-list")).data
-        self.assertEqual(listed["count"], 2)
-        self.assertEqual(Decimal(str(listed["total"]["value"])), Decimal("1000"))
+        self.assertEqual(listed["count"], 1)  # the parent row, parts nested inside it
+        self.assertEqual(listed["results"][0]["id"], self.parent.pk)
+        self.assertEqual(len(listed["results"][0]["children"]), 2)
+        self.assertEqual(Decimal(str(listed["total"]["value"])), Decimal("1000"))  # parts counted, parent not
+
+        # filtering by a part's account still finds the parent, and the total counts only that part
+        by_rent = self.client.get(reverse("api-expenses-list"), {"account": self.rent.pk}).data
+        self.assertEqual([r["id"] for r in by_rent["results"]], [self.parent.pk])
+        self.assertEqual(Decimal(str(by_rent["total"]["value"])), Decimal("700"))
 
     def test_parts_must_add_up(self):
         parts = [{"account": self.food.pk, "amount": "300"}, {"account": self.rent.pk, "amount": "600"}]

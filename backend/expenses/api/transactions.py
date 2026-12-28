@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.db import transaction as db_transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
@@ -86,11 +86,18 @@ class TransactionViewSet(viewsets.ModelViewSet):
         if description:
             queryset = queryset.filter(description__icontains=description)
 
+        # what the total adds up: per-request viewset, so stashing it here is safe
+        self.counted = queryset
+        if self.action == "list" and upload is None:
+            # a split shows as its parent row, with the parts nested; parts never list on their own
+            queryset = Transaction.objects.filter(
+                Q(pk__in=queryset.filter(parent__isnull=True).values("pk")) | Q(pk__in=queryset.values("parent"))
+            ).prefetch_related("children__account", "children__period", "children__currency")
         return queryset
 
     def list(self, request, *args, **kwargs):
         response = super().list(request, *args, **kwargs)
-        total = self.filter_queryset(self.get_queryset()).aggregate(total=Sum("local_amount"))["total"]
+        total = self.counted.aggregate(total=Sum("local_amount"))["total"]
         response.data["total"] = {"value": total or Decimal(0), "currency": settings.DEFAULT_CURRENCY}
         return response
 

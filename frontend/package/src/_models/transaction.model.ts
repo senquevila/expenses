@@ -4,7 +4,7 @@ import { MoneySchema } from "@/_models/money.model";
 import { PeriodSchema } from "@/_models/period.model";
 
 // Schemas
-export const TransactionSchema = z.object({
+const TransactionBaseSchema = z.object({
   id: z.number().int().positive(),
   period: PeriodSchema,
   account: AccountSchema,
@@ -18,6 +18,11 @@ export const TransactionSchema = z.object({
   modified: z.string().nullable(),
   identifier: z.string().nullable(),
   upload: z.number().int().nullable(),
+});
+
+// parts of a split, nested one level under their parent row
+export const TransactionSchema = TransactionBaseSchema.extend({
+  children: z.array(TransactionBaseSchema).optional(),
 });
 
 export const TransactionsResponseSchema = z.object({

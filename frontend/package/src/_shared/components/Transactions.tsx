@@ -1,9 +1,17 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { FileText, Pencil, Plus, Search, Split } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  FileText,
+  Pencil,
+  Plus,
+  Search,
+  Split,
+} from "lucide-react";
 import Papa from "papaparse";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useT } from "@/_libs/i18n";
 import { notifyError } from "@/_libs/notify";
 import type { Transaction } from "@/_models/transaction.model";
@@ -38,6 +46,7 @@ export default function Transactions({
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
   const [splitting, setSplitting] = useState<Transaction | null>(null);
+  const [expanded, setExpanded] = useState<Set<number>>(new Set());
   const [csv, setCsv] = useState<{ name: string; rows: string[][] } | null>(
     null,
   );
@@ -104,6 +113,96 @@ export default function Transactions({
     } catch (e) {
       notifyError("Failed to open upload file", e);
     }
+  }
+
+  function toggle(id: number) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  }
+
+  // a split parent shows its parts on demand; parts sit indented right below it
+  function renderRow(
+    transaction: Transaction,
+    parts: Transaction[],
+    isOpen: boolean,
+    isPart = false,
+  ) {
+    return (
+      <tr
+        key={transaction.id}
+        id={`tx-${transaction.id}`}
+        className={`border-b hover:bg-zinc-50 ${isPart ? "bg-zinc-50 text-sm" : ""}`}
+      >
+        <td className="px-6 py-4">{transaction.payment_date}</td>
+        <td className={`py-4 pr-6 ${isPart ? "pl-12" : "pl-6"}`}>
+          {parts.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => toggle(transaction.id)}
+              aria-expanded={isOpen}
+              aria-controls={parts.map((p) => `tx-${p.id}`).join(" ")}
+              title={t(isOpen ? "tip.hideParts" : "tip.showParts")}
+              className="flex items-center gap-2 text-left rounded hover:underline"
+            >
+              {isOpen ? (
+                <ChevronDown className="size-4 shrink-0" aria-hidden />
+              ) : (
+                <ChevronRight className="size-4 shrink-0" aria-hidden />
+              )}
+              <span>{transaction.description}</span>
+              <span className="shrink-0 px-2 py-0.5 rounded bg-zinc-200 text-xs text-zinc-700">
+                {parts.length} {t("split.parts")}
+              </span>
+            </button>
+          ) : (
+            transaction.description
+          )}
+        </td>
+        <td className="px-6 py-4">{transaction.account.name}</td>
+        <td className="px-6 py-4 text-right">
+          <Money value={transaction.amount} />
+        </td>
+        <td className="px-6 py-4 text-right whitespace-nowrap">
+          {transaction.upload !== null && (
+            <button
+              type="button"
+              onClick={() =>
+                transaction.upload !== null &&
+                openUploadFile(transaction.upload)
+              }
+              className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+              aria-label={t("tip.viewCsv")}
+              title={t("tip.viewCsv")}
+            >
+              <FileText className="size-4 text-zinc-600" aria-hidden />
+            </button>
+          )}
+          {parts.length === 0 && (
+            <button
+              type="button"
+              onClick={() => setSplitting(transaction)}
+              className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+              aria-label={t("tip.split")}
+              title={t("tip.split")}
+            >
+              <Split className="size-4 text-zinc-600" aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setEditingTransaction(transaction)}
+            className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+            aria-label={t("tip.editTransaction")}
+            title={t("tip.editTransaction")}
+          >
+            <Pencil className="size-4 text-zinc-600" aria-hidden />
+          </button>
+        </td>
+      </tr>
+    );
   }
 
   function goToPage(p: number) {
@@ -304,50 +403,17 @@ export default function Transactions({
             </tr>
           </thead>
           <tbody>
-            {transactions.map((transaction) => (
-              <tr key={transaction.id} className="border-b hover:bg-zinc-50">
-                <td className="px-6 py-4">{transaction.payment_date}</td>
-                <td className="px-6 py-4">{transaction.description}</td>
-                <td className="px-6 py-4">{transaction.account.name}</td>
-                <td className="px-6 py-4 text-right">
-                  <Money value={transaction.amount} />
-                </td>
-                <td className="px-6 py-4 text-right whitespace-nowrap">
-                  {transaction.upload !== null && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        transaction.upload !== null &&
-                        openUploadFile(transaction.upload)
-                      }
-                      className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                      aria-label={t("tip.viewCsv")}
-                      title={t("tip.viewCsv")}
-                    >
-                      <FileText className="size-4 text-zinc-600" aria-hidden />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSplitting(transaction)}
-                    className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                    aria-label={t("tip.split")}
-                    title={t("tip.split")}
-                  >
-                    <Split className="size-4 text-zinc-600" aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingTransaction(transaction)}
-                    className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
-                    aria-label={t("tip.editTransaction")}
-                    title={t("tip.editTransaction")}
-                  >
-                    <Pencil className="size-4 text-zinc-600" aria-hidden />
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {transactions.map((transaction) => {
+              const parts = transaction.children ?? [];
+              const isOpen = expanded.has(transaction.id);
+              return (
+                <Fragment key={transaction.id}>
+                  {renderRow(transaction, parts, isOpen)}
+                  {isOpen &&
+                    parts.map((part) => renderRow(part, [], false, true))}
+                </Fragment>
+              );
+            })}
           </tbody>
           {total && (
             <tfoot className="bg-zinc-50 border-t font-semibold">

@@ -103,6 +103,11 @@ class TransactionReadSerializer(CurrencyMixin, serializers.ModelSerializer):
     account = AccountReadSerializer(read_only=True)
     local_amount = serializers.SerializerMethodField()
     amount = serializers.SerializerMethodField()
+    children = serializers.SerializerMethodField()
+
+    def get_children(self, obj):
+        # parts of a split; the list view nests them under their parent row
+        return TransactionReadSerializer(obj.children.all(), many=True).data
 
     def get_local_amount(self, obj):
         return {"value": obj.local_amount, "currency": self.get_currency_code(obj)}
