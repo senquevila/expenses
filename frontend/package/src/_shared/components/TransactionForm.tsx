@@ -2,7 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as AlertDialog from "@radix-ui/react-alert-dialog";
-import { Plus } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Link2, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { parseApiError } from "@/_libs/api/error";
@@ -12,6 +13,7 @@ import {
   type Transaction,
 } from "@/_models/transaction.model";
 import { currencyService } from "@/_services/currency.service";
+import AssociationForm from "@/_shared/components/AssociationForm";
 import { useAccountStore } from "@/_store/account.store";
 import { usePeriodStore } from "@/_store/period.store";
 import { useTransactionStore } from "@/_store/transaction.store";
@@ -92,6 +94,7 @@ export default function TransactionForm({
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [loadingCurrencies, setLoadingCurrencies] = useState(true);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [associateToken, setAssociateToken] = useState<string | null>(null);
 
   const {
     register,
@@ -330,8 +333,40 @@ export default function TransactionForm({
           >
             Cancel
           </button>
+          {transaction && (
+            <button
+              type="button"
+              onClick={() => setAssociateToken(getValues("description") ?? "")}
+              disabled={!watch("description")}
+              className="ml-auto px-4 py-2 bg-zinc-900 text-white rounded-md hover:bg-zinc-800 transition-colors flex items-center gap-2 disabled:opacity-50"
+            >
+              <Link2 className="size-4" />
+              Associate
+            </button>
+          )}
         </div>
       </form>
+
+      {/* outside the <form>: React events bubble through portals and would submit it */}
+      <Dialog.Root
+        open={associateToken !== null}
+        onOpenChange={(open) => !open && setAssociateToken(null)}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/40 z-[60]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[70] w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+            <Dialog.Title className="text-xl font-semibold mb-4">
+              New Association
+            </Dialog.Title>
+            {associateToken !== null && (
+              <AssociationForm
+                token={associateToken}
+                onCancel={() => setAssociateToken(null)}
+              />
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       <AlertDialog.Root
         open={!!submitError}

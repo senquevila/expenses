@@ -14,11 +14,14 @@ import { useAssociationStore } from "@/_store/association.store";
 interface AssociationFormProps {
   onCancel?: () => void;
   association?: Association;
+  // fixed token (e.g. a transaction description): the user only picks the account
+  token?: string;
 }
 
 export default function AssociationForm({
   onCancel,
   association,
+  token,
 }: AssociationFormProps) {
   const { add, edit, remove } = useAssociationStore();
   const accounts = useAccountStore((s) => s.accounts);
@@ -31,7 +34,7 @@ export default function AssociationForm({
     resolver: zodResolver(CreateAssociationRequestSchema),
     defaultValues: association
       ? { account: association.account.id, token: association.token }
-      : { token: "" },
+      : { token: token ?? "" },
   });
 
   const onSubmit = async (data: CreateAssociationRequest) => {
@@ -80,7 +83,8 @@ export default function AssociationForm({
           id="token"
           type="text"
           {...register("token")}
-          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2"
+          readOnly={token !== undefined}
+          className="mt-1 block w-full border border-zinc-300 rounded-md shadow-sm p-2 read-only:bg-zinc-100"
         />
         {errors.token && (
           <p className="text-red-500 text-sm mt-1">{errors.token.message}</p>
