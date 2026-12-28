@@ -33,6 +33,19 @@ class TestTransactionListTotal(AuthTestCase):
         response = self.client.patch(url, {"account": self.food.pk}, content_type="application/json")
         self.assertEqual(response.status_code, 200)
 
+    def test_closed_period_rejects_create_and_edit(self):
+        closed = Period.objects.create(month=2, year=2026, closed=True)
+        currency = Currency.objects.get(alpha3="HNL")
+        payload = {"period": closed.pk, "account": self.food.pk, "currency": currency.pk, "amount": "1.00"}
+        response = self.client.post(reverse("api-expenses-list"), payload)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("closed", response.data["period"][0])
+        tx = Transaction.objects.create(period=closed, account=self.food, currency=currency, amount=Decimal("1"))
+        url = reverse("api-expenses-detail", args=[tx.pk])
+        response = self.client.patch(url, {"amount": "2.00"}, content_type="application/json")  # no "period" sent
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("closed", response.data["period"][0])
+
     def test_create_returns_expanded_read_shape(self):
         currency = Currency.objects.get(alpha3="HNL")
         payload = {

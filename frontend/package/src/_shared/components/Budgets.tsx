@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, RefreshCw, Sparkles } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { parseApiError } from "@/_libs/api/error";
@@ -14,6 +14,40 @@ export const fmtAmount = (v: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
+
+const compact = new Intl.NumberFormat(undefined, {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
+// 1548 -> "1.5K"; under 1000 rounds to the nearest quarter of a hundred: 342.86 -> "350"
+const fmtShort = (v: number) =>
+  Math.abs(v) >= 1000
+    ? compact.format(v)
+    : (Math.round(v / 25) * 25).toLocaleString();
+
+type AccountLine = BudgetStatus["accounts"][number];
+
+// each column sorts by the value it shows; "Used" with no budget sorts as the most used
+const COLUMNS: {
+  label: string;
+  value: (a: AccountLine) => string | number;
+  className: string;
+}[] = [
+  { label: "Account", value: (a) => a.account_name, className: "text-left" },
+  { label: "Budgeted", value: (a) => a.budget, className: "text-right" },
+  { label: "Spent", value: (a) => a.spent, className: "text-right" },
+  {
+    label: "Used",
+    value: (a) => a.percentage ?? Number.POSITIVE_INFINITY,
+    className: "text-left w-48",
+  },
+  { label: "Projected", value: (a) => a.projected, className: "text-right" },
+  {
+    label: "Status",
+    value: (a) => a.spent - a.budget,
+    className: "text-right",
+  },
+];
 
 const periodLabel = (p: Period) =>
   `${p.year}-${String(p.month).padStart(2, "0")}`;
@@ -50,6 +84,8 @@ export default function Budgets() {
   const [status, setStatus] = useState<BudgetStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
+  // default matches the API order: most spent first
+  const [sort, setSort] = useState({ col: 2, desc: true });
   useEffect(() => {
     periodService.getAll().then((all) => {
       const sorted = [...all].sort((a, b) =>
@@ -110,6 +146,17 @@ export default function Budgets() {
       setGenerating(false);
     }
   }
+
+  const column = COLUMNS[sort.col];
+  const sortedAccounts = [...(status?.accounts ?? [])].sort((x, y) => {
+    const a = column.value(x);
+    const b = column.value(y);
+    const r =
+      typeof a === "string"
+        ? a.localeCompare(String(b))
+        : Math.sign(a - Number(b)) || 0; // || 0: Infinity - Infinity is NaN
+    return sort.desc ? -r : r;
+  });
 
   return (
     <div className="p-8 max-w-6xl mx-auto">
@@ -191,26 +238,42 @@ export default function Budgets() {
               <table className="w-full">
                 <thead className="bg-zinc-100 border-b">
                   <tr>
-                    <th className="text-left px-6 py-3 font-semibold">
-                      Account
-                    </th>
-                    <th className="text-right px-6 py-3 font-semibold">
-                      Budgeted
-                    </th>
-                    <th className="text-right px-6 py-3 font-semibold">
-                      Spent
-                    </th>
-                    <th className="px-6 py-3 font-semibold w-48">Used</th>
-                    <th className="text-right px-6 py-3 font-semibold">
-                      Projected
-                    </th>
-                    <th className="text-right px-6 py-3 font-semibold">
-                      Status
-                    </th>
+                    {COLUMNS.map((c, i) => {
+                      const active = sort.col === i;
+                      const Arrow = sort.desc ? ArrowDown : ArrowUp;
+                      return (
+                        <th
+                          key={c.label}
+                          aria-sort={
+                            active
+                              ? sort.desc
+                                ? "descending"
+                                : "ascending"
+                              : "none"
+                          }
+                          className={`px-6 py-3 font-semibold ${c.className}`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSort({
+                                col: i,
+                                // a new column starts A→Z for names, biggest first for numbers
+                                desc: active ? !sort.desc : i !== 0,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 font-semibold hover:text-zinc-900"
+                          >
+                            {c.label}
+                            {active && <Arrow className="size-4" aria-hidden />}
+                          </button>
+                        </th>
+                      );
+                    })}
                   </tr>
                 </thead>
                 <tbody>
-                  {status.accounts.map((a) => (
+                  {sortedAccounts.map((a) => (
                     <tr key={a.account} className="border-b hover:bg-zinc-50">
                       <td className="px-6 py-3">{a.account_name}</td>
                       <td className="px-6 py-3 text-right tabular-nums">
@@ -220,10 +283,13 @@ export default function Budgets() {
                         {fmtAmount(a.spent)}
                       </td>
                       <td className="px-6 py-3">
-                        <BudgetBar
-                          percentage={a.percentage}
-                          overBudget={a.over_budget}
-                        />
+                        {/* past 99% a full bar says nothing the number doesn't */}
+                        {a.percentage != null && a.percentage <= 99 && (
+                          <BudgetBar
+                            percentage={a.percentage}
+                            overBudget={a.over_budget}
+                          />
+                        )}
                         <span className="text-xs text-zinc-400">
                           {a.percentage != null
                             ? `${a.percentage.toFixed(0)}%`
@@ -236,13 +302,13 @@ export default function Budgets() {
                         {fmtAmount(a.projected)}
                       </td>
                       <td
-                        className={`px-6 py-3 text-right tabular-nums font-semibold ${a.over_budget ? "text-red-600" : "text-emerald-600"}`}
+                        className={`px-6 py-3 text-right tabular-nums font-semibold ${a.spent > a.budget ? "text-red-600" : "text-emerald-600"}`}
                       >
-                        {a.budget
-                          ? `${((a.projected / a.budget) * 100).toFixed(0)}%`
-                          : a.projected
-                            ? "No budget"
-                            : "—"}
+                        {!a.budget && !a.spent
+                          ? "—"
+                          : a.spent > a.budget
+                            ? `+${fmtShort(a.spent - a.budget)} over`
+                            : `${fmtShort(a.budget - a.spent)} left`}
                       </td>
                     </tr>
                   ))}

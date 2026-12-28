@@ -141,10 +141,12 @@ class TransactionWriteSerializer(serializers.ModelSerializer):
             "parent",
         ]
 
-    def validate_period(self, period):
-        if period.closed:
-            raise serializers.ValidationError("The selected period is closed and cannot be modified.")
-        return period
+    def validate(self, attrs):
+        # the current period counts too: a PATCH without "period" must not edit a closed month
+        periods = [attrs.get("period"), self.instance and self.instance.period]
+        if any(p and p.closed for p in periods):
+            raise serializers.ValidationError({"period": "The selected period is closed and cannot be modified."})
+        return attrs
 
 
 # Keep backward-compatible alias

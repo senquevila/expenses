@@ -77,31 +77,22 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     }
   },
 
+  // no page-wide loading here: it unmounts the open form and its error dialog
   add: async (data) => {
-    set({ loading: true, error: null });
-    try {
-      const newTransaction = await transactionService.create(data);
-      set((state) => ({
-        transactions: [...state.transactions, newTransaction],
-      }));
-      toast.success("Transaction created");
-      // errors propagate: TransactionForm shows them in its error dialog
-    } finally {
-      set({ loading: false });
-    }
+    const newTransaction = await transactionService.create(data);
+    set((state) => ({
+      transactions: [...state.transactions, newTransaction],
+    }));
+    toast.success("Transaction created");
+    // errors propagate: TransactionForm shows them in its error dialog
   },
 
   edit: async (id, data) => {
-    set({ loading: true, error: null });
-    try {
-      await transactionService.patch(id, data);
-      toast.success("Transaction updated");
-      const { fetchAll, fetchParams } = get();
-      await fetchAll(fetchParams);
-      // errors propagate: TransactionForm shows them in its error dialog
-    } finally {
-      set({ loading: false });
-    }
+    await transactionService.patch(id, data);
+    toast.success("Transaction updated");
+    const { fetchAll, fetchParams } = get();
+    await fetchAll(fetchParams);
+    // errors propagate: TransactionForm shows them in its error dialog
   },
 
   split: async (id, parts) => {
@@ -121,7 +112,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       }));
       toast.success("Transaction deleted");
     } catch (error) {
-      toast.error("Failed to delete transaction");
+      notifyError("Failed to delete transaction", error);
       throw error;
     } finally {
       set({ loading: false });
