@@ -8,7 +8,8 @@ export const SavingsAccountSchema = z.object({
   name: z.string(),
   currency: z.number(),
   currency_code: z.string(),
-  identifier: z.string().nullable(),
+  template: z.number().nullable(),
+  template_name: z.string().nullable(),
   active: z.boolean(),
 });
 
@@ -32,7 +33,8 @@ export const SavingsStatusSchema = z.object({
       calculated: amount,
       real: amount.nullable(),
       difference: amount.nullable(),
-      identifier: z.string().nullable(),
+      template: z.number().nullable(),
+      template_name: z.string().nullable(),
     }),
   ),
 });

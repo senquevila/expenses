@@ -187,7 +187,7 @@ class SubscriptionAdmin(admin.ModelAdmin):
 
 @admin.register(SavingsAccount)
 class SavingsAccountAdmin(admin.ModelAdmin):
-    list_display = ("name", "currency", "identifier", "active")
+    list_display = ("name", "currency", "template", "active")
     list_filter = ("active",)
 
 

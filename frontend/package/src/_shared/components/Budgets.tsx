@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { parseApiError } from "@/_libs/api/error";
-import type { Account } from "@/_models/account.model";
 import type { Budget, BudgetStatus } from "@/_models/budget.model";
 import type { Period } from "@/_models/period.model";
-import { accountService } from "@/_services/account.service";
 import { budgetService } from "@/_services/budget.service";
 import { periodService } from "@/_services/period.service";
 
@@ -115,40 +113,6 @@ export function BudgetCard({ periodId }: { periodId: number }) {
   );
 }
 
-function AmountInput({
-  value,
-  onSave,
-}: {
-  value: number;
-  onSave: (amount: number) => void;
-}) {
-  const [text, setText] = useState(value.toFixed(2));
-  useEffect(() => setText(value.toFixed(2)), [value]);
-
-  const commit = () => {
-    const amount = Number(text);
-    if (text.trim() === "" || Number.isNaN(amount) || amount < 0) {
-      setText(value.toFixed(2)); // ponytail: invalid input just reverts
-      return;
-    }
-    if (amount !== value) onSave(amount);
-  };
-
-  return (
-    <input
-      type="number"
-      min="0"
-      step="0.01"
-      value={text}
-      onChange={(e) => setText(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-      aria-label="Budget amount"
-      className="w-32 border border-zinc-300 rounded-md px-2 py-1 text-right text-sm bg-white"
-    />
-  );
-}
-
 export default function Budgets() {
   const [periods, setPeriods] = useState<Period[]>([]);
   const [periodId, setPeriodId] = useState<number | null>(null);
@@ -156,16 +120,6 @@ export default function Budgets() {
   const [status, setStatus] = useState<BudgetStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
-  const [expenseAccounts, setExpenseAccounts] = useState<Account[]>([]);
-
-  useEffect(() => {
-    accountService
-      .getAll()
-      .then((all) =>
-        setExpenseAccounts(all.filter((a) => a.sign < 0 && a.is_valid)),
-      );
-  }, []);
-
   useEffect(() => {
     periodService.getAll().then((all) => {
       const sorted = [...all].sort((a, b) =>
@@ -227,15 +181,6 @@ export default function Budgets() {
     }
   }
 
-  async function saveAmount(account: number, amount: number) {
-    if (!budget) return;
-    try {
-      setStatus(await budgetService.setAmount(budget.id, account, amount));
-    } catch (err) {
-      toast.error(parseApiError(err) ?? "Could not save the amount");
-    }
-  }
-
   return (
     <div className="p-8 max-w-6xl mx-auto">
       <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
@@ -282,7 +227,11 @@ export default function Budgets() {
       ) : (
         <>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <SummaryCard label="Budget" value={status.budget} status={status} />
+            <SummaryCard
+              label="Budgeted"
+              value={status.budget}
+              status={status}
+            />
             <SummaryCard label="Spent" value={status.spent} status={status}>
               <BudgetBar
                 percentage={status.percentage}
@@ -303,17 +252,9 @@ export default function Budgets() {
             />
           </div>
 
-          <AddAccount
-            accounts={expenseAccounts.filter(
-              (a) => !status.accounts.some((row) => row.account === a.id),
-            )}
-            onAdd={(id) => saveAmount(id, 0)}
-          />
-
           {status.accounts.length === 0 ? (
             <p className="text-sm text-zinc-500">
-              No expense accounts had spending in the last 3 closed periods. Add
-              accounts above to budget them by hand.
+              No expense accounts had spending in the last 3 closed periods.
             </p>
           ) : (
             <div className="bg-white rounded-lg shadow overflow-x-auto">
@@ -324,7 +265,7 @@ export default function Budgets() {
                       Account
                     </th>
                     <th className="text-right px-6 py-3 font-semibold">
-                      Budget
+                      Budgeted
                     </th>
                     <th className="text-right px-6 py-3 font-semibold">
                       Spent
@@ -353,11 +294,8 @@ export default function Budgets() {
                           {a.account_name}
                         </span>
                       </td>
-                      <td className="px-6 py-3 text-right">
-                        <AmountInput
-                          value={a.budget}
-                          onSave={(amount) => saveAmount(a.account, amount)}
-                        />
+                      <td className="px-6 py-3 text-right tabular-nums">
+                        {fmtAmount(a.budget)}
                       </td>
                       <td className="px-6 py-3 text-right tabular-nums">
                         {fmtAmount(a.spent)}
@@ -386,33 +324,6 @@ export default function Budgets() {
           )}
         </>
       )}
-    </div>
-  );
-}
-
-function AddAccount({
-  accounts,
-  onAdd,
-}: {
-  accounts: Account[];
-  onAdd: (id: number) => void;
-}) {
-  if (accounts.length === 0) return null;
-  return (
-    <div className="flex justify-end mb-3">
-      <select
-        value=""
-        onChange={(e) => e.target.value && onAdd(Number(e.target.value))}
-        aria-label="Add account to budget"
-        className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
-      >
-        <option value="">+ Add account…</option>
-        {accounts.map((a) => (
-          <option key={a.id} value={a.id}>
-            {a.name}
-          </option>
-        ))}
-      </select>
     </div>
   );
 }

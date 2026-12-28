@@ -272,10 +272,11 @@ class ProgramTransactionWriteSerializer(serializers.ModelSerializer):
 
 class SavingsAccountSerializer(serializers.ModelSerializer):
     currency_code = serializers.CharField(source="currency.alpha3", read_only=True)
+    template_name = serializers.CharField(source="template.name", read_only=True, default=None)
 
     class Meta:
         model = SavingsAccount
-        fields = ["id", "name", "currency", "currency_code", "identifier", "active"]
+        fields = ["id", "name", "currency", "currency_code", "template", "template_name", "active"]
 
 
 class SavingsPeriodSerializer(serializers.Serializer):

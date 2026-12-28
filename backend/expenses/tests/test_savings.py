@@ -11,6 +11,7 @@ from expenses.models import (
     SavingsBalance,
     Transaction,
     Upload,
+    UploadTemplate,
 )
 from expenses.tests import AuthTestCase
 
@@ -25,8 +26,11 @@ class TestSavingsStatus(AuthTestCase):
         food = Account.objects.create(name="Food", sign=Account.EXPENSE)
         salary = Account.objects.create(name="Salary", sign=Account.INCOME)
         transfer = Account.objects.create(name="Own transfer", sign=Account.EXPENSE, is_valid=False)
-        upload = Upload.objects.create(identifier="BAC-123")
-        other_upload = Upload.objects.create(identifier="CARD-9")
+        template = UploadTemplate.objects.create(name="BAC-123", upload_type=Upload.UploadType.SAVINGS_ACCOUNT)
+        upload = Upload.objects.create(template=template)
+        other_upload = Upload.objects.create(
+            template=UploadTemplate.objects.create(name="CARD-9", upload_type="CREDIT_CARD")
+        )
         for p, account, amount in [
             (period, salary, "500"),
             (period, food, "100"),
@@ -34,10 +38,10 @@ class TestSavingsStatus(AuthTestCase):
             (other, food, "999"),
         ]:
             Transaction.objects.create(period=p, account=account, currency=hnl, amount=Decimal(amount), upload=upload)
-        # another identifier's upload: ignored
+        # another template's upload: ignored
         Transaction.objects.create(period=period, account=food, currency=hnl, amount=Decimal(777), upload=other_upload)
 
-        bank = SavingsAccount.objects.create(name="Bank", currency=hnl, identifier="BAC-123")
+        bank = SavingsAccount.objects.create(name="Bank", currency=hnl, template=template)
         dollars = SavingsAccount.objects.create(name="Dollars", currency=usd)
         SavingsAccount.objects.create(name="Closed", currency=hnl, active=False)
 

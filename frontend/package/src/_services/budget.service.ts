@@ -24,16 +24,4 @@ export const budgetService = {
     const response = await apiClient.get(`budgets/${budgetId}/status/`);
     return BudgetStatusSchema.parse(response.data);
   },
-
-  async setAmount(
-    budgetId: number,
-    account: number,
-    amount: number,
-  ): Promise<BudgetStatus> {
-    const response = await apiClient.post(`budgets/${budgetId}/set_amount/`, {
-      account,
-      amount: amount.toFixed(2),
-    });
-    return BudgetStatusSchema.parse(response.data);
-  },
 };

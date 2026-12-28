@@ -381,8 +381,16 @@ class SavingsAccount(models.Model):
 
     name = models.CharField(_("Nombre"), max_length=100)
     currency = models.ForeignKey(Currency, on_delete=models.PROTECT)
-    # Same value as Upload.identifier: the uploads of this account bring its movements.
-    identifier = models.CharField(_("Identificador"), max_length=50, blank=True, null=True)
+    # ponytail: one template per account; if a bank changes its CSV format, point this at the new template
+    # (older periods then lose their movements). Upgrade: many templates per account when that happens.
+    template = models.ForeignKey(
+        UploadTemplate,
+        verbose_name=_("Plantilla"),
+        on_delete=models.PROTECT,
+        blank=True,
+        null=True,
+        limit_choices_to={"upload_type": Upload.UploadType.SAVINGS_ACCOUNT},
+    )
     active = models.BooleanField(_("Activa"), default=True)
 
     class Meta:
@@ -398,7 +406,7 @@ class SavingsBalance(models.Model):
     """Opening balance of one savings account for one period, typed from the bank statement.
 
     Never a Transaction: it would count as income in every total. The month's movements
-    come from the uploads with the account's identifier, so calculated = opening + movements.
+    come from the uploads with the account's template, so calculated = opening + movements.
     `real` is what the bank says: uploads rarely catch every operation, so both are kept.
     """
 

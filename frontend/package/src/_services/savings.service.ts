@@ -10,18 +10,18 @@ export const savingsService = {
   async create(
     name: string,
     currency: number,
-    identifier: string | null,
+    template: number | null,
   ): Promise<SavingsAccount> {
     const response = await apiClient.post("savings_accounts/", {
       name,
       currency,
-      identifier,
+      template,
     });
     return SavingsAccountSchema.parse(response.data);
   },
 
-  async setIdentifier(id: number, identifier: string | null): Promise<void> {
-    await apiClient.patch(`savings_accounts/${id}/`, { identifier });
+  async setTemplate(id: number, template: number | null): Promise<void> {
+    await apiClient.patch(`savings_accounts/${id}/`, { template });
   },
 
   async getStatus(periodId: number): Promise<SavingsStatus> {

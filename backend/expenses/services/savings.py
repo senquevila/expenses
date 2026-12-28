@@ -14,14 +14,14 @@ def latest_rate(currency) -> Decimal:
 
 
 def movements(account: SavingsAccount, period) -> Decimal:
-    """Net of the period's transactions from uploads with the account's identifier, in its currency.
+    """Net of the period's transactions from uploads with the account's template, in its currency.
 
     Invalid accounts (own transfers, card payments) count too: they still move the cash.
     """
-    if not account.identifier:
+    if not account.template_id:
         return Decimal(0)
     total = Transaction.objects.filter(
-        upload__identifier=account.identifier, period=period, currency_id=account.currency_id
+        upload__template_id=account.template_id, period=period, currency_id=account.currency_id
     ).aggregate(total=Sum(F("amount") * F("account__sign")))["total"]
     return total or Decimal(0)
 
@@ -31,7 +31,7 @@ def savings_status(period) -> dict:
 
     `total` is the cash on hand: the real balance where typed, else the calculated one.
     """
-    accounts = list(SavingsAccount.objects.filter(active=True).select_related("currency"))
+    accounts = list(SavingsAccount.objects.filter(active=True).select_related("currency", "template"))
     balances = {b.account_id: b for b in SavingsBalance.objects.filter(period=period)}
     rows, total, total_calculated = [], Decimal(0), Decimal(0)
     for account in accounts:
@@ -48,7 +48,8 @@ def savings_status(period) -> dict:
                 "account": account.id,
                 "account_name": account.name,
                 "currency": account.currency.alpha3,
-                "identifier": account.identifier,
+                "template": account.template_id,
+                "template_name": account.template.name if account.template else None,
                 "opening": opening,
                 "movements": moved,
                 "calculated": calculated,

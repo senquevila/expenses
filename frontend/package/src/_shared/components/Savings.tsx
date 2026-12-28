@@ -7,6 +7,7 @@ import { parseApiError } from "@/_libs/api/error";
 import type { Currency } from "@/_models/currency.model";
 import type { Period } from "@/_models/period.model";
 import type { SavingsStatus } from "@/_models/savings.model";
+import type { UploadTemplate } from "@/_models/upload.model";
 import { currencyService } from "@/_services/currency.service";
 import { periodService } from "@/_services/period.service";
 import { savingsService } from "@/_services/savings.service";
@@ -66,14 +67,18 @@ export default function Savings() {
   const [periods, setPeriods] = useState<Period[]>([]);
   const [periodId, setPeriodId] = useState<number | null>(null);
   const [status, setStatus] = useState<SavingsStatus | null>(null);
-  const [identifiers, setIdentifiers] = useState<string[]>([]);
+  const [templates, setTemplates] = useState<UploadTemplate[]>([]);
   const [currencies, setCurrencies] = useState<Currency[]>([]);
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState<number | "">("");
-  const [identifier, setIdentifier] = useState("");
+  const [template, setTemplate] = useState<number | null>(null);
 
   useEffect(() => {
-    uploadService.getIdentifiers().then(setIdentifiers);
+    uploadService
+      .getTemplates(true)
+      .then((all) =>
+        setTemplates(all.filter((t) => t.upload_type === "SAVINGS_ACCOUNT")),
+      );
     currencyService.getAll().then(setCurrencies);
     periodService.getAll().then((all) => {
       const sorted = [...all].sort((a, b) =>
@@ -111,13 +116,13 @@ export default function Savings() {
     }
   }
 
-  async function changeIdentifier(account: number, value: string) {
+  async function changeTemplate(account: number, value: number | null) {
     if (periodId === null) return;
     try {
-      await savingsService.setIdentifier(account, value || null);
+      await savingsService.setTemplate(account, value);
       await load(periodId);
     } catch (err) {
-      toast.error(parseApiError(err) ?? "Could not save the identifier");
+      toast.error(parseApiError(err) ?? "Could not save the template");
     }
   }
 
@@ -125,9 +130,9 @@ export default function Savings() {
     e.preventDefault();
     if (!name.trim() || currency === "" || periodId === null) return;
     try {
-      await savingsService.create(name.trim(), currency, identifier || null);
+      await savingsService.create(name.trim(), currency, template);
       setName("");
-      setIdentifier("");
+      setTemplate(null);
       await load(periodId);
     } catch (err) {
       toast.error(parseApiError(err) ?? "Could not create the account");
@@ -178,8 +183,8 @@ export default function Savings() {
                 {status.local_currency} {fmtAmount(status.total_calculated)}
               </p>
               <p className="text-xs text-zinc-400 mt-1">
-                Opening + movements of the uploads with the account identifier,
-                at the latest exchange rate.
+                Opening + movements of the uploads with the account template, at
+                the latest exchange rate.
               </p>
             </div>
           </div>
@@ -197,7 +202,7 @@ export default function Savings() {
                       Opening
                     </th>
                     <th className="text-left px-6 py-3 font-semibold">
-                      Identifier
+                      Template
                     </th>
                     <th className="text-right px-6 py-3 font-semibold">
                       Movements
@@ -228,10 +233,10 @@ export default function Savings() {
                         />
                       </td>
                       <td className="px-6 py-3">
-                        <IdentifierSelect
-                          identifiers={identifiers}
-                          value={a.identifier ?? ""}
-                          onChange={(v) => changeIdentifier(a.account, v)}
+                        <TemplateSelect
+                          templates={templates}
+                          value={a.template}
+                          onChange={(v) => changeTemplate(a.account, v)}
                         />
                       </td>
                       <td className="px-6 py-3 text-right tabular-nums">
@@ -286,10 +291,10 @@ export default function Savings() {
                 </option>
               ))}
             </select>
-            <IdentifierSelect
-              identifiers={identifiers}
-              value={identifier}
-              onChange={setIdentifier}
+            <TemplateSelect
+              templates={templates}
+              value={template}
+              onChange={setTemplate}
             />
             <button
               type="submit"
@@ -305,26 +310,26 @@ export default function Savings() {
   );
 }
 
-function IdentifierSelect({
-  identifiers,
+function TemplateSelect({
+  templates,
   value,
   onChange,
 }: {
-  identifiers: string[];
-  value: string;
-  onChange: (value: string) => void;
+  templates: UploadTemplate[];
+  value: number | null;
+  onChange: (value: number | null) => void;
 }) {
   return (
     <select
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      aria-label="Upload identifier"
+      value={value ?? ""}
+      onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+      aria-label="Upload template"
       className="border border-zinc-300 rounded-md px-2 py-1.5 bg-white text-sm"
     >
-      <option value="">No identifier</option>
-      {identifiers.map((i) => (
-        <option key={i} value={i}>
-          {i}
+      <option value="">No template</option>
+      {templates.map((t) => (
+        <option key={t.id} value={t.id}>
+          {t.name}
         </option>
       ))}
     </select>

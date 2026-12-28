@@ -65,8 +65,10 @@ class UploadViewSet(viewsets.ModelViewSet):
         input_serializer.is_valid(raise_exception=True)
         upload.result = input_serializer.validated_data["result"]
         upload.template = input_serializer.validated_data.get("template")
+        if upload.template:
+            upload.identifier = upload.template.name  # keep the label in step with the template
         upload.upload_status = Upload.UploadStatus.PROCESSING
-        upload.save(update_fields=["result", "template", "upload_status"])
+        upload.save(update_fields=["result", "template", "identifier", "upload_status"])
         process_upload_result(upload)
         output_serializer = self.get_serializer(upload)
         return Response(output_serializer.data, status=status.HTTP_200_OK)
