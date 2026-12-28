@@ -1,7 +1,14 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowLeftRight, CircleDollarSign, Pencil, Plus } from "lucide-react";
+import {
+  ArrowLeftRight,
+  CircleDollarSign,
+  List,
+  Pencil,
+  Plus,
+} from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Account } from "@/_models/account.model";
 import AccountForm from "@/_shared/components/AccountForm";
@@ -121,14 +128,24 @@ export function Accounts() {
                           <h3 className="text-base font-semibold leading-tight">
                             {account.name}
                           </h3>
-                          <button
-                            type="button"
-                            onClick={() => setEditingAccount(account)}
-                            className="p-1 rounded hover:bg-zinc-100 transition-colors"
-                            aria-label="Edit account"
-                          >
-                            <Pencil className="size-4 text-zinc-400" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={`/transactions?account=${account.id}`}
+                              className="p-1 rounded hover:bg-zinc-100 transition-colors"
+                              aria-label="View transactions"
+                              title="View transactions"
+                            >
+                              <List className="size-4 text-zinc-400" />
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => setEditingAccount(account)}
+                              className="p-1 rounded hover:bg-zinc-100 transition-colors"
+                              aria-label="Edit account"
+                            >
+                              <Pencil className="size-4 text-zinc-400" />
+                            </button>
+                          </div>
                         </div>
                         <div className="flex items-center justify-between">
                           {account.parent !== null && (

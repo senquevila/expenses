@@ -1,12 +1,16 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { Pencil, Plus, Search } from "lucide-react";
+import { FileText, Pencil, Plus, Search } from "lucide-react";
+import Papa from "papaparse";
 import { useEffect, useState } from "react";
+import { notifyError } from "@/_libs/notify";
 import type { Transaction } from "@/_models/transaction.model";
+import { uploadService } from "@/_services/upload.service";
 import Money from "@/_shared/components/Money";
 import Pagination from "@/_shared/components/Pagination";
 import TransactionForm from "@/_shared/components/TransactionForm";
+import { useAccountStore } from "@/_store/account.store";
 import { useTransactionStore } from "@/_store/transaction.store";
 
 const MONTH_NAMES = [
@@ -61,6 +65,9 @@ export default function Transactions({
   const [open, setOpen] = useState(false);
   const [editingTransaction, setEditingTransaction] =
     useState<Transaction | null>(null);
+  const [csv, setCsv] = useState<{ name: string; rows: string[][] } | null>(
+    null,
+  );
   const [activePeriod, setActivePeriod] = useState<number | undefined>(
     initialPeriod,
   );
@@ -69,6 +76,11 @@ export default function Transactions({
   );
   const [selectedMonth, setSelectedMonth] = useState<number | "">(
     initialMonth ?? "",
+  );
+  const accounts = useAccountStore((s) => s.accounts);
+  const fetchAccounts = useAccountStore((s) => s.fetchAll);
+  const [selectedAccount, setSelectedAccount] = useState<number | "">(
+    initialAccount ?? "",
   );
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -80,6 +92,10 @@ export default function Transactions({
     );
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  useEffect(() => {
+    fetchAccounts();
+  }, [fetchAccounts]);
 
   function handleYearChange(value: number | "") {
     setActivePeriod(undefined);
@@ -93,7 +109,7 @@ export default function Transactions({
 
   const filterParams = {
     period: activePeriod,
-    account: initialAccount,
+    account: selectedAccount || undefined,
     year: activePeriod ? undefined : selectedYear || undefined,
     month: activePeriod ? undefined : selectedMonth || undefined,
     description: debouncedSearch || undefined,
@@ -105,11 +121,25 @@ export default function Transactions({
   }, [
     fetchAll,
     activePeriod,
-    initialAccount,
+    selectedAccount,
     selectedYear,
     selectedMonth,
     debouncedSearch,
   ]);
+
+  async function openUploadFile(uploadId: number) {
+    try {
+      const file = await uploadService.getFile(
+        await uploadService.getById(uploadId),
+      );
+      const { data } = Papa.parse<string[]>(await file.text(), {
+        skipEmptyLines: true,
+      });
+      setCsv({ name: file.name, rows: data });
+    } catch (e) {
+      notifyError("Failed to open upload file", e);
+    }
+  }
 
   function goToPage(p: number) {
     fetchAll({ ...filterParams, page: p });
@@ -132,6 +162,22 @@ export default function Transactions({
               className="pl-9 pr-3 py-2 border border-zinc-300 rounded-md shadow-sm bg-white text-sm w-52"
             />
           </div>
+          <select
+            value={selectedAccount}
+            onChange={(e) =>
+              setSelectedAccount(
+                e.target.value === "" ? "" : Number(e.target.value),
+              )
+            }
+            className="border border-zinc-300 rounded-md shadow-sm px-3 py-2 bg-white text-sm"
+          >
+            <option value="">All accounts</option>
+            {accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
           {!activePeriod && (
             <>
               <select
@@ -211,6 +257,40 @@ export default function Transactions({
         </Dialog.Portal>
       </Dialog.Root>
 
+      <Dialog.Root open={!!csv} onOpenChange={(o) => !o && setCsv(null)}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/40 z-40" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[95vw] max-w-6xl max-h-[90vh] flex flex-col -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+            <Dialog.Title className="text-xl font-semibold mb-4">
+              {csv?.name}
+            </Dialog.Title>
+            <div className="overflow-auto border rounded">
+              <table className="text-xs">
+                <tbody>
+                  {csv?.rows.map((row, i) => (
+                    <tr key={i} className={i === 0 ? "" : "even:bg-zinc-50"}>
+                      {row.map((cell, j) => {
+                        const Cell = i === 0 ? "th" : "td";
+                        return (
+                          <Cell
+                            key={j}
+                            className={`border px-2 py-1 whitespace-nowrap text-left ${
+                              i === 0 ? "bg-zinc-100 sticky top-0" : ""
+                            }`}
+                          >
+                            {cell}
+                          </Cell>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <table className="w-full">
           <thead className="bg-zinc-100 border-b">
@@ -231,7 +311,21 @@ export default function Transactions({
                 <td className="px-6 py-4 text-right">
                   <Money value={transaction.amount} />
                 </td>
-                <td className="px-6 py-4 text-right">
+                <td className="px-6 py-4 text-right whitespace-nowrap">
+                  {transaction.upload !== null && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        transaction.upload !== null &&
+                        openUploadFile(transaction.upload)
+                      }
+                      className="p-1.5 rounded hover:bg-zinc-100 transition-colors"
+                      aria-label="View original CSV"
+                      title="View original CSV"
+                    >
+                      <FileText className="size-4 text-zinc-500" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => setEditingTransaction(transaction)}

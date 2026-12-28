@@ -17,7 +17,7 @@ export const TransactionSchema = z.object({
   created: z.string(),
   modified: z.string().nullable(),
   identifier: z.string().nullable(),
-  upload: z.unknown().nullable(),
+  upload: z.number().int().nullable(),
 });
 
 export const TransactionsResponseSchema = z.object({
