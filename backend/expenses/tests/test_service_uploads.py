@@ -149,6 +149,13 @@ class TestParseAmountField(BaseServiceTestCase):
         self.assertEqual(amount, 50.0)
         self.assertEqual(currency, self.usd)
 
+    def test_currency_column_symbol_maps_to_alpha3(self):
+        # ATL-CC prints "$" / "L" in its currency column, not the ISO code
+        _, currency = _parse_amount_field({"amount": "38.02", "currency": "$"}, self.hnl)
+        self.assertEqual(currency, self.usd)
+        _, currency = _parse_amount_field({"amount": "500", "currency": "L"}, self.usd)
+        self.assertEqual(currency, self.hnl)
+
     def test_amount_with_commas_is_parsed(self):
         amount, currency = _parse_amount_field({"amount": "1,500.00", "currency": ""}, self.hnl)
         self.assertEqual(amount, 1500.0)

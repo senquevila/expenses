@@ -142,7 +142,9 @@ def _parse_amount_field(field: dict, default_currency: Currency) -> tuple[float 
         return None, None
     if not amount:
         return None, None
-    code = field.get("currency") or CURRENCY_ALIASES.get(embedded, embedded)
+    # a currency column may print the symbol too ("$", "L"), not just the alpha3
+    code = (field.get("currency") or embedded).upper()
+    code = CURRENCY_ALIASES.get(code, code)
     currency = Currency.objects.filter(alpha3=code).first() or default_currency
     return amount, currency
 
