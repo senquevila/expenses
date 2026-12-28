@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { notifyError } from "@/_libs/notify";
 import type { Currency } from "@/_models/currency.model";
 import {
   type CreatePeriodRequest,
@@ -58,7 +59,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
 
         setCurrencies(data);
       } catch (error) {
-        console.error("Failed to fetch currencies:", error);
+        notifyError("Failed to fetch currencies", error);
       } finally {
         if (isMounted) {
           setLoadingCurrencies(false);
@@ -85,7 +86,7 @@ export default function PeriodForm({ onCancel }: PeriodFormProps) {
       await add(data);
       onCancel?.();
     } catch (error) {
-      console.error("Failed to create period:", error);
+      notifyError("Failed to create period", error);
     }
   };
 

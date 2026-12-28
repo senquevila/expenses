@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
+import { notifyError } from "@/_libs/notify";
 import type { Currency } from "@/_models/currency.model";
 import {
   CreateSubscriptionRequestSchema,
@@ -67,7 +68,7 @@ export default function SubscriptionForm({
           setValue("currency", data[0].id);
         }
       } catch (error) {
-        console.error("Failed to fetch currencies:", error);
+        notifyError("Failed to fetch currencies", error);
       } finally {
         if (isMounted) setLoadingCurrencies(false);
       }
@@ -88,7 +89,7 @@ export default function SubscriptionForm({
       }
       onCancel?.();
     } catch (error) {
-      console.error("Failed to save subscription:", error);
+      notifyError("Failed to save subscription", error);
     }
   };
 

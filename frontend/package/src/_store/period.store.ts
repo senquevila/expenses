@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { create } from "zustand";
+import { notifyError } from "@/_libs/notify";
 import type { Period } from "@/_models/period.model";
 import { periodService } from "@/_services/period.service";
 
@@ -27,8 +28,7 @@ export const usePeriodStore = create<PeriodState>((set) => ({
       const data = await periodService.getAll();
       set({ periods: data });
     } catch (error) {
-      console.error("Failed to fetch periods:", error);
-      toast.error("Failed to fetch periods");
+      notifyError("Failed to fetch periods", error);
     } finally {
       set({ loading: false });
     }

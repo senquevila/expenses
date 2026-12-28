@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { create } from "zustand";
+import { notifyError } from "@/_libs/notify";
 import type {
   Account,
   CreateAccountRequest,
@@ -27,8 +28,7 @@ export const useAccountStore = create<AccountState>((set) => ({
       const data = await accountService.getAll();
       set({ accounts: data });
     } catch (error) {
-      console.error("Failed to fetch accounts:", error);
-      toast.error("Failed to fetch accounts");
+      notifyError("Failed to fetch accounts", error);
     } finally {
       set({ loading: false });
     }
@@ -42,8 +42,7 @@ export const useAccountStore = create<AccountState>((set) => ({
       set({ accounts });
       toast.success("Account created");
     } catch (error) {
-      console.error("Failed to create account:", error);
-      toast.error("Failed to create account");
+      notifyError("Failed to create account", error);
     } finally {
       set({ loading: false });
     }
@@ -57,8 +56,7 @@ export const useAccountStore = create<AccountState>((set) => ({
       set({ accounts });
       toast.success("Account updated");
     } catch (error) {
-      console.error("Failed to update account:", error);
-      toast.error("Failed to update account");
+      notifyError("Failed to update account", error);
     } finally {
       set({ loading: false });
     }
@@ -71,8 +69,7 @@ export const useAccountStore = create<AccountState>((set) => ({
       set((state) => ({ accounts: state.accounts.filter((a) => a.id !== id) }));
       toast.success("Account deleted");
     } catch (error) {
-      console.error("Failed to delete account:", error);
-      toast.error("Failed to delete account");
+      notifyError("Failed to delete account", error);
     } finally {
       set({ loading: false });
     }

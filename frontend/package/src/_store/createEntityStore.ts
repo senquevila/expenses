@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { notifyError } from "@/_libs/notify";
 
 interface EntityService<TItem, TSummary, TCreate, TUpdate> {
   getAll: (isActive?: boolean) => Promise<TItem[]>;
@@ -52,11 +53,7 @@ export function createEntityStore<
           try {
             set({ summary: await service.getSummary() });
           } catch (err) {
-            console.error(
-              `Failed to fetch ${plural.toLowerCase()} summary:`,
-              err,
-            );
-            toast.error(`Failed to fetch ${plural.toLowerCase()} summary`);
+            notifyError(`Failed to fetch ${plural.toLowerCase()} summary`, err);
           } finally {
             set({ summaryLoading: false });
           }
@@ -82,8 +79,7 @@ export function createEntityStore<
             toast.success(`${label} created`);
             await get().fetchSummary();
           } catch (err) {
-            console.error(`Failed to add ${label.toLowerCase()}:`, err);
-            toast.error(`Failed to add ${label.toLowerCase()}`);
+            notifyError(`Failed to add ${label.toLowerCase()}`, err);
           } finally {
             set({ loading: false });
           }
@@ -101,8 +97,7 @@ export function createEntityStore<
             toast.success(`${label} updated`);
             await get().fetchSummary();
           } catch (err) {
-            console.error(`Failed to update ${label.toLowerCase()}:`, err);
-            toast.error(`Failed to update ${label.toLowerCase()}`);
+            notifyError(`Failed to update ${label.toLowerCase()}`, err);
           } finally {
             set({ loading: false });
           }

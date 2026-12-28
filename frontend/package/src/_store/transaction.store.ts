@@ -1,6 +1,6 @@
 import { toast } from "sonner";
 import { create } from "zustand";
-import { parseApiError } from "@/_libs/api/error";
+import { notifyError } from "@/_libs/notify";
 import type { Money } from "@/_models/money.model";
 import type {
   CreateTransactionRequest,
@@ -67,8 +67,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         page: params?.page ?? 1,
       });
     } catch (error) {
-      console.error("Failed to fetch transactions:", error);
-      toast.error("Failed to fetch transactions");
+      notifyError("Failed to fetch transactions", error);
     } finally {
       set({ loading: false });
     }
@@ -82,9 +81,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         transactions: [...state.transactions, newTransaction],
       }));
       toast.success("Transaction created");
-    } catch (error) {
-      toast.error("Failed to add transaction");
-      throw error;
+      // errors propagate: TransactionForm shows them in its error dialog
     } finally {
       set({ loading: false });
     }
@@ -97,10 +94,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       toast.success("Transaction updated");
       const { fetchAll, fetchParams } = get();
       await fetchAll(fetchParams);
-    } catch (error) {
-      const details = parseApiError(error);
-      toast.error(details ?? "Failed to update transaction");
-      throw error;
+      // errors propagate: TransactionForm shows them in its error dialog
     } finally {
       set({ loading: false });
     }

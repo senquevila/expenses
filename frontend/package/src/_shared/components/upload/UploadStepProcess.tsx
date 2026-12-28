@@ -1,8 +1,12 @@
 "use client";
 
+import * as Dialog from "@radix-ui/react-dialog";
+import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { notifyError } from "@/_libs/notify";
 import type { Transaction } from "@/_models/transaction.model";
 import { transactionService } from "@/_services/transaction.service";
+import AssociationForm from "@/_shared/components/AssociationForm";
 import { useAccountStore } from "@/_store/account.store";
 
 interface UploadStepProcessProps {
@@ -17,13 +21,14 @@ export default function UploadStepProcess({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<number | null>(null);
   const [saved, setSaved] = useState<number | null>(null);
+  const [associateToken, setAssociateToken] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAll();
     transactionService
       .getByUpload(uploadId)
       .then((r) => setTransactions(r.results))
-      .catch((e) => console.error("Failed to load transactions:", e))
+      .catch((e) => notifyError("Failed to load transactions", e))
       .finally(() => setLoading(false));
   }, [uploadId, fetchAll]);
 
@@ -43,7 +48,7 @@ export default function UploadStepProcess({
       setSaved(txId);
       setTimeout(() => setSaved((s) => (s === txId ? null : s)), 1500);
     } catch (e) {
-      console.error("Failed to update account:", e);
+      notifyError("Failed to update account", e);
     } finally {
       setSaving(null);
     }
@@ -132,6 +137,15 @@ export default function UploadStepProcess({
                         </option>
                       ))}
                     </select>
+                    <button
+                      type="button"
+                      title="Associate"
+                      onClick={() => setAssociateToken(tx.description ?? "")}
+                      disabled={!tx.description}
+                      className="shrink-0 p-1 rounded text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 disabled:opacity-30"
+                    >
+                      <Link2 className="size-3.5" />
+                    </button>
                     {saving === tx.id && (
                       <span className="text-zinc-400 shrink-0">…</span>
                     )}
@@ -142,6 +156,26 @@ export default function UploadStepProcess({
           </tbody>
         </table>
       </div>
+
+      <Dialog.Root
+        open={associateToken !== null}
+        onOpenChange={(open) => !open && setAssociateToken(null)}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 bg-black/40 z-[60]" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[70] w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-white p-6 shadow-lg">
+            <Dialog.Title className="text-xl font-semibold mb-4">
+              New Association
+            </Dialog.Title>
+            {associateToken !== null && (
+              <AssociationForm
+                token={associateToken}
+                onCancel={() => setAssociateToken(null)}
+              />
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

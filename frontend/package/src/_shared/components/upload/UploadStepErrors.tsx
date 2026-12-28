@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { notifyError } from "@/_libs/notify";
 import { uploadService } from "@/_services/upload.service";
 
 interface UploadStepErrorsProps {
@@ -96,7 +97,7 @@ export default function UploadStepErrors({ uploadId }: UploadStepErrorsProps) {
     uploadService
       .getById(uploadId)
       .then((upload) => setFails(upload.fails))
-      .catch((e) => console.error("Failed to load upload:", e))
+      .catch((e) => notifyError("Failed to load upload", e))
       .finally(() => setLoading(false));
   }, [uploadId]);
 

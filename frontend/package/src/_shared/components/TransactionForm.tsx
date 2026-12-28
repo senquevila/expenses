@@ -7,6 +7,7 @@ import { Link2, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { parseApiError } from "@/_libs/api/error";
+import { notifyError } from "@/_libs/notify";
 import type { Currency } from "@/_models/currency.model";
 import {
   CreateTransactionRequestSchema,
@@ -139,7 +140,7 @@ export default function TransactionForm({
         if (!isMounted) return;
         setCurrencies(data);
       } catch (error) {
-        console.error("Failed to fetch currencies:", error);
+        notifyError("Failed to fetch currencies", error);
       } finally {
         if (isMounted) setLoadingCurrencies(false);
       }
@@ -171,7 +172,6 @@ export default function TransactionForm({
       }
       onCancel?.();
     } catch (error: unknown) {
-      console.error("Failed to save transaction:", error);
       const details = parseApiError(error);
       const prefix = transaction
         ? "Failed to update transaction."

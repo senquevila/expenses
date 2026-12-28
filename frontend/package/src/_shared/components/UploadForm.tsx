@@ -143,7 +143,7 @@ export default function UploadForm({ onCancel, resume }: UploadFormProps) {
         setStep(1);
       })
       .catch((e) => {
-        console.error("Resume failed:", e);
+        console.warn("Resume failed:", e);
         setApiError("Could not load the original file for this upload.");
       })
       .finally(() => setLoading(false));
@@ -177,7 +177,7 @@ export default function UploadForm({ onCancel, resume }: UploadFormProps) {
       setRowEnd(resolveInitialRowEnd(prefs.rowEnd, lastRow));
       setStep(1);
     } catch (e) {
-      console.error("Step 1 failed:", e);
+      console.warn("Step 1 failed:", e);
       setFileError("Upload failed. Please try again.");
     } finally {
       setLoading(false);

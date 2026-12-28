@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { create } from "zustand";
+import { notifyError } from "@/_libs/notify";
 import type {
   Association,
   CreateAssociationRequest,
@@ -27,8 +28,7 @@ export const useAssociationStore = create<AssociationState>((set) => ({
       const data = await associationService.getAll(params);
       set({ associations: data });
     } catch (error) {
-      console.error("Failed to fetch associations:", error);
-      toast.error("Failed to fetch associations");
+      notifyError("Failed to fetch associations", error);
     } finally {
       set({ loading: false });
     }
@@ -41,8 +41,7 @@ export const useAssociationStore = create<AssociationState>((set) => ({
       set((state) => ({ associations: [...state.associations, created] }));
       toast.success("Association created");
     } catch (error) {
-      console.error("Failed to create association:", error);
-      toast.error("Failed to create association");
+      notifyError("Failed to create association", error);
     } finally {
       set({ loading: false });
     }
@@ -59,8 +58,7 @@ export const useAssociationStore = create<AssociationState>((set) => ({
       }));
       toast.success("Association updated");
     } catch (error) {
-      console.error("Failed to update association:", error);
-      toast.error("Failed to update association");
+      notifyError("Failed to update association", error);
     } finally {
       set({ loading: false });
     }
@@ -75,8 +73,7 @@ export const useAssociationStore = create<AssociationState>((set) => ({
       }));
       toast.success("Association deleted");
     } catch (error) {
-      console.error("Failed to delete association:", error);
-      toast.error("Failed to delete association");
+      notifyError("Failed to delete association", error);
     } finally {
       set({ loading: false });
     }
