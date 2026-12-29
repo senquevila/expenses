@@ -9,6 +9,19 @@ backend/   # Django + Django REST Framework API
 frontend/  # Next.js 16 + React 19 web app
 ```
 
+## Quick start
+
+From the repo root:
+
+```bash
+make install                     # uv sync (backend) + npm ci (frontend)
+make run                         # Django on :8080 + `next dev` on :3000 (FRONTEND_PORT=3001 make run to change)
+make run-build                   # static `next build`, then Django alone serves frontend + API on :8080
+make clean                       # remove .venv, node_modules, __pycache__, .next, out
+```
+
+Per part: `install-backend`, `install-frontend`, `run-backend`, `run-frontend`, `clean-backend`, `clean-frontend`.
+
 ## Backend
 
 Built with [Django](https://www.djangoproject.com/) and [Django REST Framework](https://www.django-rest-framework.org/).
