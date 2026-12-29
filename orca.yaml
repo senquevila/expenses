@@ -1,0 +1,3 @@
+scripts:
+  setup: |
+    git fetch --all --prune
