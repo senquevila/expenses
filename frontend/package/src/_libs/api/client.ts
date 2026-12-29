@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const apiClient = axios.create({
-  // build: same origin as Django; `next dev`: Django on :8080 (dev.sh). Override with NEXT_PUBLIC_API_URL.
+  // build: same origin as Django; `next dev`: Django on :8080 (make run). Override with NEXT_PUBLIC_API_URL.
   baseURL:
     process.env.NEXT_PUBLIC_API_URL ||
     (process.env.NODE_ENV === "development"

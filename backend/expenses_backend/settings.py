@@ -155,7 +155,7 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://localhost:4200",
 ]
-if _fp := os.environ.get("FRONTEND_PORT"):  # set by dev.sh
+if _fp := os.environ.get("FRONTEND_PORT"):  # set by make run
     CORS_ALLOWED_ORIGINS += [f"http://localhost:{_fp}", f"http://127.0.0.1:{_fp}"]
 
 # Default Values
