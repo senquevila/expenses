@@ -128,11 +128,19 @@ export function Accounts() {
                         className="bg-white p-5 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col gap-3"
                       >
                         <div className="flex items-start justify-between">
-                          <h3 className="text-base font-semibold leading-tight flex items-center gap-2">
-                            <AccountIcon
-                              icon={account.icon}
-                              className="size-5 shrink-0 text-zinc-500"
-                            />
+                          <h3 className="text-base font-semibold leading-tight flex items-center gap-3">
+                            <span
+                              className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+                                account.sign < 0
+                                  ? "bg-red-100 text-red-600"
+                                  : "bg-green-100 text-green-600"
+                              }`}
+                            >
+                              <AccountIcon
+                                icon={account.icon}
+                                className="size-5"
+                              />
+                            </span>
                             {account.name}
                           </h3>
                           <div className="flex items-center gap-1">

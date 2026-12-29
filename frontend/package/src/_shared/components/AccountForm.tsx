@@ -11,7 +11,10 @@ import {
   type CreateAccountRequest,
   CreateAccountRequestSchema,
 } from "@/_models/account.model";
-import { ACCOUNT_ICONS, AccountIcon } from "@/_shared/components/AccountIcon";
+import {
+  ACCOUNT_ICON_GROUPS,
+  AccountIcon,
+} from "@/_shared/components/AccountIcon";
 import { useAccountStore } from "@/_store/account.store";
 
 interface AccountFormProps {
@@ -136,26 +139,35 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto bg-white p-2">
-            <div className="grid grid-cols-7 gap-1">
-              {Object.entries(ACCOUNT_ICONS).map(([key, Icon]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setValue("icon", selectedIcon === key ? "" : key);
-                    setIconPickerOpen(false);
-                  }}
-                  aria-label={key}
-                  aria-pressed={selectedIcon === key}
-                  title={key}
-                  className={`flex items-center justify-center p-2 rounded-md border transition-colors ${
-                    selectedIcon === key
-                      ? "border-zinc-900 bg-zinc-900 text-white"
-                      : "border-zinc-200 text-zinc-600 hover:bg-zinc-100"
-                  }`}
-                >
-                  <Icon className="size-4" aria-hidden="true" />
-                </button>
+            <div className="max-h-80 space-y-3 overflow-y-auto">
+              {Object.entries(ACCOUNT_ICON_GROUPS).map(([group, icons]) => (
+                <div key={group}>
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                    {group}
+                  </p>
+                  <div className="grid grid-cols-7 gap-1">
+                    {Object.entries(icons).map(([key, Icon]) => (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => {
+                          setValue("icon", selectedIcon === key ? "" : key);
+                          setIconPickerOpen(false);
+                        }}
+                        aria-label={key}
+                        aria-pressed={selectedIcon === key}
+                        title={key}
+                        className={`flex items-center justify-center p-2 rounded-md border transition-colors ${
+                          selectedIcon === key
+                            ? "border-zinc-900 bg-zinc-900 text-white"
+                            : "border-zinc-200 text-zinc-600 hover:bg-zinc-100"
+                        }`}
+                      >
+                        <Icon className="size-4" aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </PopoverContent>
