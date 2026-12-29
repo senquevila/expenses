@@ -108,7 +108,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       {/* Side Navigation */}
       <aside className="theme-fixed w-64 bg-zinc-900 text-white flex flex-col">
         <div className="p-6 border-b border-zinc-800">
-          <h1 className="text-xl font-semibold">
+          <h1 className="flex items-center gap-3 text-xl font-semibold">
+            {/* same file Next serves as the favicon (src/app/icon.svg) */}
+            {/* biome-ignore lint/performance/noImgElement: static export, no image optimizer */}
+            <img src="/icon.svg" alt="" className="size-8" />
             {inBudgets ? t("nav.budgetsApp") : "Expenses"}
           </h1>
         </div>
