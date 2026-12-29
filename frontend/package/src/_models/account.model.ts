@@ -20,7 +20,6 @@ export const AccountSchema = z.object({
   account_type: z.string(),
   is_valid: z.boolean(),
   icon: z.string().nullish(),
-  usage_position: z.number().nullish(), // rank by transaction count, then name
 });
 
 export const AccountsResponseSchema = z.object({

@@ -4,7 +4,7 @@ from decimal import Decimal
 from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import connection, models
+from django.db import models
 from django.db.models import F, Value
 from django.db.models.functions import Greatest
 from django.utils import timezone
@@ -432,25 +432,6 @@ class SavingsBalance(models.Model):
 
     def __str__(self) -> str:
         return f"{self.period} => {self.account}: {self.opening}"
-
-
-class AccountUsage(models.Model):
-    """Read-only materialized view (migration 0008): accounts ranked by transaction count, then name."""
-
-    account = models.OneToOneField(
-        Account, primary_key=True, on_delete=models.DO_NOTHING, related_name="usage", db_column="account_id"
-    )
-    usage = models.IntegerField()
-    position = models.IntegerField()
-
-    class Meta:
-        managed = False
-        db_table = "expenses_account_usage"
-
-    @classmethod
-    def refresh(cls):
-        with connection.cursor() as cursor:
-            cursor.execute(f"REFRESH MATERIALIZED VIEW CONCURRENTLY {cls._meta.db_table}")
 
 
 class EmailVerification(models.Model):

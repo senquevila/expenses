@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
 
-from expenses.models import Account, AccountUsage, Currency, Period, Transaction
+from expenses.models import Account, Currency, Period, Transaction
 from expenses.tests import AuthTestCase
 
 
@@ -60,12 +60,6 @@ class TestTransactionListTotal(AuthTestCase):
         self.assertEqual(data["period"]["id"], self.period.pk)
         self.assertEqual(Decimal(str(data["amount"]["value"])), Decimal("12.50"))
         self.assertIn("created", data)
-
-    def test_accounts_ranked_by_usage_then_name(self):
-        AccountUsage.refresh()
-        results = self.client.get(reverse("api-accounts-list")).data["results"]
-        rank = {a["name"]: a["usage_position"] for a in results}
-        self.assertEqual([rank["Food"], rank["Card payment"], rank["Rent"]], [1, 2, 3])  # Card/Rent tie: by name
 
 
 class TestAuth(TestCase):

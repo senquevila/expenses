@@ -3,7 +3,7 @@ from collections import Counter
 
 from django.conf import settings
 
-from expenses.models import Account, AccountAssociation, AccountUsage, Currency, Period, Transaction, Upload
+from expenses.models import Account, AccountAssociation, Currency, Period, Transaction, Upload
 from expenses.serializers import TransactionSerializer
 from expenses.utils.identifier import make_transaction_identifier
 from expenses.utils.tools import str_to_date
@@ -90,8 +90,6 @@ def process_upload_result(upload: Upload):
     upload.upload_status = Upload.UploadStatus.DONE
     upload.save(update_fields=["fails", "upload_status"])
     _update_interval_dates(upload, rows)
-    if created:
-        AccountUsage.refresh()
 
 
 def _get_defaults() -> dict:

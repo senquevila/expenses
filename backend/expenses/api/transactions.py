@@ -12,7 +12,7 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.response import Response
 
 # models import
-from expenses.models import AccountUsage, ProgramTransaction, Transaction
+from expenses.models import ProgramTransaction, Transaction
 from expenses.serializers import (
     ProgramTransactionReadSerializer,
     ProgramTransactionWriteSerializer,
@@ -107,15 +107,6 @@ class TransactionViewSet(viewsets.ModelViewSet):
         response.data = TransactionReadSerializer(Transaction.objects.get(pk=response.data["id"])).data
         return response
 
-    # ponytail: deletes don't refresh; the refresh_account_usage program catches up
-    def perform_create(self, serializer):
-        super().perform_create(serializer)
-        AccountUsage.refresh()
-
-    def perform_update(self, serializer):
-        super().perform_update(serializer)
-        AccountUsage.refresh()
-
     def destroy(self, request, *args, **kwargs):
         transaction = self.get_object()
         if transaction.period.closed:
@@ -153,7 +144,6 @@ class TransactionViewSet(viewsets.ModelViewSet):
         with db_transaction.atomic():
             for serializer in part_serializers:
                 serializer.save()
-        AccountUsage.refresh()
         children = TransactionReadSerializer(parent.children.all(), many=True).data
         return Response(children, status=status.HTTP_201_CREATED)
 

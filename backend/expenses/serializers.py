@@ -25,8 +25,6 @@ class CurrencyMixin:
 
 
 class AccountReadSerializer(serializers.ModelSerializer):
-    usage_position = serializers.IntegerField(read_only=True, default=None)  # null until next usage refresh
-
     class Meta:
         model = Account
         fields = "__all__"

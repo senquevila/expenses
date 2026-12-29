@@ -10,13 +10,11 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 
-from expenses.models import AccountUsage
-
 __all__ = ["backup_view"]
 
 BACKUP_APPS = ["expenses", "budgets"]  # users/tokens excluded: restoring never logs anyone out
-# EmailVerification: tied to users, which aren't backed up. AccountUsage: a view, rebuilt after restore
-EXCLUDED = ["expenses.EmailVerification", "expenses.AccountUsage"]
+# EmailVerification: tied to users, which aren't backed up
+EXCLUDED = ["expenses.EmailVerification"]
 
 
 @api_view(["GET", "POST"])
@@ -47,7 +45,6 @@ def backup_view(request):
                         if model._meta.label not in EXCLUDED:
                             model.objects.all().delete()
                 call_command("loaddata", tmp.name, verbosity=0)
-                AccountUsage.refresh()
         except Exception as e:  # malformed JSON, unknown model, broken FK...
             return Response({"file": [f"Invalid backup: {e}"]}, status=400)
     return Response(status=204)
