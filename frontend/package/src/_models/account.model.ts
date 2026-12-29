@@ -7,6 +7,7 @@ export const CreateAccountRequestSchema = z.object({
   sign: z.number(),
   account_type: z.enum(["FIX", "VAR"]),
   is_valid: z.boolean(),
+  icon: z.string(),
 });
 
 export const UpdateAccountRequestSchema = CreateAccountRequestSchema.partial();
@@ -18,6 +19,7 @@ export const AccountSchema = z.object({
   sign: z.number(),
   account_type: z.string(),
   is_valid: z.boolean(),
+  icon: z.string().nullish(),
   usage_position: z.number().nullish(), // rank by transaction count, then name
 });
 

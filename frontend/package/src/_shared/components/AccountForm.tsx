@@ -2,13 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { Popover, PopoverContent, PopoverTrigger } from "@/_libs/ui/popover";
 import {
   ACCOUNT_TYPES,
   type Account,
   type CreateAccountRequest,
   CreateAccountRequestSchema,
 } from "@/_models/account.model";
+import { ACCOUNT_ICONS, AccountIcon } from "@/_shared/components/AccountIcon";
 import { useAccountStore } from "@/_store/account.store";
 
 interface AccountFormProps {
@@ -22,6 +25,8 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<CreateAccountRequest>({
     resolver: zodResolver(CreateAccountRequestSchema),
@@ -31,14 +36,19 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
           sign: account.sign,
           account_type: account.account_type as (typeof ACCOUNT_TYPES)[number],
           is_valid: account.is_valid,
+          icon: account.icon ?? "",
         }
       : {
           name: "",
           sign: 1,
           account_type: "FIX",
           is_valid: true,
+          icon: "",
         },
   });
+
+  const selectedIcon = watch("icon");
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
 
   const onSubmit = (data: CreateAccountRequest) => {
     if (account) {
@@ -109,6 +119,47 @@ export default function AccountForm({ onCancel, account }: AccountFormProps) {
         {errors.sign && (
           <p className="text-red-500 text-sm mt-1">{errors.sign.message}</p>
         )}
+      </div>
+      <div>
+        <span className="block text-sm font-medium text-zinc-700">Icon</span>
+        <Popover open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Icon: ${selectedIcon || "default"}`}
+              className="mt-1 flex items-center gap-2 border border-zinc-300 rounded-md p-2 hover:bg-zinc-50"
+            >
+              <AccountIcon icon={selectedIcon} className="size-5" />
+              <span className="text-sm text-zinc-600">
+                {selectedIcon || "Choose icon"}
+              </span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto bg-white p-2">
+            <div className="grid grid-cols-7 gap-1">
+              {Object.entries(ACCOUNT_ICONS).map(([key, Icon]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setValue("icon", selectedIcon === key ? "" : key);
+                    setIconPickerOpen(false);
+                  }}
+                  aria-label={key}
+                  aria-pressed={selectedIcon === key}
+                  title={key}
+                  className={`flex items-center justify-center p-2 rounded-md border transition-colors ${
+                    selectedIcon === key
+                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      : "border-zinc-200 text-zinc-600 hover:bg-zinc-100"
+                  }`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
       <label className="flex items-center gap-2 text-sm text-zinc-700">
         <input type="checkbox" {...register("is_valid")} />

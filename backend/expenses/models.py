@@ -79,6 +79,8 @@ class Account(models.Model):
     account_type = models.CharField(_("Tipo de cuenta"), max_length=5, choices=ACCOUNT_TYPE, default=VARIABLE)
     # False: transactions kept but left out of totals, dashboard and listing (card payments, own transfers).
     is_valid = models.BooleanField(_("Válida"), default=True)
+    # Key into ACCOUNT_ICONS in frontend/package/src/_shared/components/AccountIcon.tsx; blank = default icon.
+    icon = models.CharField(_("Icono"), max_length=50, blank=True, default="")
 
     class Meta:
         verbose_name = _("Cuenta")

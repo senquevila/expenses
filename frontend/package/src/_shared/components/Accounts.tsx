@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useT } from "@/_libs/i18n";
 import type { Account } from "@/_models/account.model";
 import AccountForm from "@/_shared/components/AccountForm";
+import { AccountIcon } from "@/_shared/components/AccountIcon";
 import TransferForm from "@/_shared/components/TransferForm";
 import { useAccountStore } from "@/_store/account.store";
 
@@ -127,7 +128,11 @@ export function Accounts() {
                         className="bg-white p-5 rounded-lg shadow hover:shadow-md transition-shadow flex flex-col gap-3"
                       >
                         <div className="flex items-start justify-between">
-                          <h3 className="text-base font-semibold leading-tight">
+                          <h3 className="text-base font-semibold leading-tight flex items-center gap-2">
+                            <AccountIcon
+                              icon={account.icon}
+                              className="size-5 shrink-0 text-zinc-500"
+                            />
                             {account.name}
                           </h3>
                           <div className="flex items-center gap-1">
