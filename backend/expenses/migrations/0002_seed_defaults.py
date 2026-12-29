@@ -11,14 +11,12 @@ def seed(apps, schema_editor):
     Currency = apps.get_model("expenses", "Currency")
     Account = apps.get_model("expenses", "Account")
     for alpha3, name in CURRENCIES:
-        if not Currency.objects.filter(alpha3=alpha3).exists():
-            Currency.objects.create(alpha3=alpha3, name=name)
+        Currency.objects.get_or_create(alpha3=alpha3, defaults={"name": name})
     for name, sign in ACCOUNTS:
-        if not Account.objects.filter(name=name).exists():
-            Account.objects.create(name=name, sign=sign)
+        Account.objects.get_or_create(name=name, defaults={"sign": sign})
 
 
 class Migration(migrations.Migration):
-    dependencies = [("expenses", "0004_email_verification")]
+    dependencies = [("expenses", "0001_initial")]
 
     operations = [migrations.RunPython(seed, migrations.RunPython.noop)]
